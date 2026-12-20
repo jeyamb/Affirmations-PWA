@@ -1,0 +1,10 @@
+{
+  "name": "52 Weekly Affirmations · 52 வார உறுதிமொழிகள்",
+  "short_name": "Affirmations",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbf6ef",
+  "theme_color": "#4a1f6b",
+  "icons": [{ "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

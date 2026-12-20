@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4a1f6b">
+<title>52 Weekly Affirmations · 52 வார உறுதிமொழிகள்</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Serif:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fbf6ef; --card:#ffffff; --ink:#2a1f3d; --muted:#6b5f80;
+  --brand:#4a1f6b; --brand2:#7a3a8f; --gold:#d9a441; --line:#ecdfef;
+  --fs:20px;
+  --ta:'Noto Sans Tamil',system-ui,sans-serif; --en:'Noto Serif',Georgia,serif;
+}
+[data-theme=dark]{--bg:#17121f;--card:#221a2e;--ink:#f1e9f7;--muted:#b3a5c4;--line:#3a2d4b;--brand:#c79be0;--brand2:#e3b8f0}
+[data-theme=sepia]{--bg:#f3e8d4;--card:#fbf3e4;--ink:#3b2e1d;--muted:#7a6650;--line:#e4d3b5}
+[data-theme=night]{--bg:#000;--card:#0a0a0a;--ink:#8a7a6a;--muted:#5a4e44;--line:#1a1a1a;--brand:#a0805f;--brand2:#a0805f;--gold:#6a5535}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--en);-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+.ta{font-family:var(--ta);line-height:1.85}
+.en{font-family:var(--en);line-height:1.55}
+.app{max-width:720px;margin:0 auto;min-height:100vh;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+header.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:12px 14px;background:var(--bg);border-bottom:1px solid var(--line)}
+header.bar h1{flex:1;min-width:0;margin:0;font-size:15px;line-height:1.3;color:var(--brand)}
+.icon-btn{border:1px solid var(--line);background:var(--card);border-radius:12px;min-width:42px;height:42px;padding:0 10px}
+.wrap{padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.pill{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+.pill button{border:0;background:none;padding:9px 14px;font-size:14px}
+.pill button.on{background:var(--brand);color:#fff}
+[data-theme=night] .pill button.on{color:#000}
+.muted{color:var(--muted)}
+.btn{max-width:100%;border:0;border-radius:14px;padding:14px 20px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;font-weight:700;font-size:16px}
+[data-theme=night] .btn{color:#000}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.hidden{display:none!important}
+
+/* onboarding */
+.onb{position:fixed;inset:0;z-index:20;background:linear-gradient(180deg,#fdf3e6,#efe2f5);color:#2a1f3d;display:flex;flex-direction:column}
+.onb .skip{align-self:flex-end;margin:14px;border:0;background:none;color:#6b5f80;font-size:15px}
+.onb .slide{flex:1;min-width:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:10px}
+.onb .big{font-size:72px}
+.onb h2{margin:6px 0 0;font-size:26px;color:#4a1f6b}
+.onb .slide .ta.t{font-size:22px;font-weight:700;color:#7a3a8f}
+.onb p{margin:0;width:100%;max-width:440px;font-size:18px}
+.dots{display:flex;gap:8px;justify-content:center;margin:10px}
+.dots i{width:9px;height:9px;border-radius:50%;background:#d8c5e2}
+.dots i.on{background:#4a1f6b;width:22px;border-radius:9px}
+.onb .nav{display:flex;justify-content:space-between;gap:10px;padding:16px 20px calc(20px + env(safe-area-inset-bottom))}
+.onb label{display:block;margin-top:14px;font-size:15px}
+.onb input[type=date]{margin-top:6px;padding:10px;border-radius:12px;border:1px solid #d8c5e2;font-size:16px}
+
+/* home */
+.hero{background:linear-gradient(135deg,#4a1f6b,#7a3a8f);color:#fff;border-radius:22px;padding:20px;margin-bottom:16px}
+.hero .wk{font-size:14px;opacity:.85}
+.hero h2{margin:6px 0 2px;font-size:24px}
+.hero .ta{font-size:18px;opacity:.95}
+.hero .btn{background:#fff;color:#4a1f6b;margin-top:14px}
+.progress{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:6px;margin:10px 0}
+.progress i{aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.25)}
+.progress i.done{background:var(--gold)}
+.progress i.now{background:#fff}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tile{min-width:0;overflow-wrap:anywhere;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 6px;text-align:center;font-size:13px}
+.tile.zero{font-size:11px}.tile b{display:block;font-size:20px;color:var(--brand)}
+.tile.lock{opacity:.4}
+.tile.zero{background:linear-gradient(135deg,#fdf3e6,#efe2f5);color:#4a1f6b}
+.tile.cur{outline:2px solid var(--gold)}
+
+/* week */
+.tabs{display:flex;gap:6px;padding:10px 14px;background:var(--bg);position:sticky;top:67px;z-index:4;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;min-width:0;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 4px;font-size:14px}
+.tabs button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+[data-theme=night] .tabs button.on{color:#000}
+.poster{width:100%;border-radius:16px;display:block;box-shadow:0 6px 24px rgba(74,31,107,.18)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.aff{font-size:var(--fs)}
+.aff li{list-style:none;padding:10px 0;border-bottom:1px dashed var(--line)}
+.aff li:last-child{border:0}
+.aff ol{padding:0;margin:0}.aff li.now{background:linear-gradient(90deg,rgba(217,164,65,.18),transparent);border-radius:10px;padding-left:10px;transition:.4s}
+.aff li .ta{font-size:calc(var(--fs) * .92)}
+.aff li .en + .ta{color:var(--muted);margin-top:4px}
+.title-ta{font-size:20px;color:var(--brand2);font-weight:700}
+.title-en{font-size:22px;color:var(--brand);font-weight:700}
+
+/* focus */
+.focus{min-height:52vh;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:10px}
+.focus > .en{font-size:calc(var(--fs) * 1.35)}
+.focus > .ta{font-size:calc(var(--fs) * 1.2);margin-top:12px}
+.focus > .en + .ta{color:var(--muted)}
+.counter{font-size:14px;color:var(--muted);margin-bottom:12px}
+.focus-nav{display:flex;gap:10px;justify-content:center;margin-top:20px}
+
+/* practice */
+.step{text-align:center}
+.step .ico{font-size:54px}
+.breath{width:170px;height:170px;margin:20px auto;border-radius:50%;background:radial-gradient(circle,var(--gold),var(--brand2));animation:breathe 10s ease-in-out infinite;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+@keyframes breathe{0%,100%{transform:scale(.55)}50%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.breath{animation:none}}
+.stepper{display:flex;justify-content:center;gap:8px;margin:8px 0 18px}
+.stepper i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.stepper i.on{background:var(--brand)}
+.done-box{text-align:center}
+.done-box .big{font-size:48px}
+
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:15;background:rgba(0,0,0,.4);display:flex;align-items:flex-end}
+.sheet .panel{background:var(--card);width:100%;max-width:720px;margin:0 auto;border-radius:22px 22px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom));max-height:85vh;overflow:auto}
+.sheet h3{margin:0 0 12px;color:var(--brand)}
+.sheet .item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.howto li{list-style:none;display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.howto ul{padding:0;margin:0}
+.howto .i{font-size:24px}
+.zoom{position:fixed;inset:0;z-index:30;background:#000;overflow:auto;display:flex;align-items:flex-start;justify-content:center}
+.zoom img{width:100%;max-width:1100px;touch-action:pinch-zoom}
+.zoom.big img{width:220%;max-width:none}
+.zoom .close{position:fixed;top:12px;right:12px;background:rgba(255,255,255,.9);border:0;border-radius:50%;width:44px;height:44px;font-size:20px}
+.search{width:100%;padding:13px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;margin:2px 0 8px;font-family:var(--ta)}
+.result{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.result b{font-size:20px;color:var(--brand);min-width:28px;text-align:center}
+.result.lock{opacity:.55}
+.jtext{width:100%;margin:10px 0 6px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:16px/1.7 var(--ta);resize:vertical}
+.entry{padding:12px 0;border-bottom:1px solid var(--line)}
+.entry .d{font-size:13px;color:var(--muted)}
+.entry p{margin:4px 0 0;white-space:pre-wrap;font-family:var(--ta);line-height:1.7}
+.sleepbox{position:fixed;inset:0;z-index:35;background:#000;color:#8a7a6a;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;gap:18px}
+.sleepbox .time{font-size:44px;font-family:var(--en);color:#a0805f}
+.sleepbox .ln{font-size:22px;max-width:520px;min-height:4em;line-height:1.8}
+.sleepbox button{background:none;border:1px solid #3a3027;color:#a0805f;border-radius:999px;padding:12px 26px;font-size:16px}
+.bloom{position:fixed;inset:0;z-index:45;background:rgba(30,10,40,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;padding:20px}
+.lotus{position:relative;width:200px;height:150px}
+.lotus i{position:absolute;left:50%;bottom:10px;width:52px;height:110px;margin-left:-26px;border-radius:50% 50% 50% 50%/70% 70% 30% 30%;background:linear-gradient(to top,#c2185b,#f8bbd9);transform-origin:50% 100%;transform:rotate(0) scaleY(.1);opacity:0;animation:petal 1.4s ease-out forwards}
+.lotus .c{position:absolute;left:50%;bottom:12px;width:44px;height:24px;margin-left:-22px;border-radius:50%;background:#f6c344;opacity:0;animation:fadein .6s 1.2s forwards}
+@keyframes petal{to{opacity:1;transform:rotate(var(--r)) scaleY(1)}}
+@keyframes fadein{to{opacity:1}}
+.bloom h2{margin:16px 0 4px;font-size:28px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--brand);color:#fff;padding:10px 18px;border-radius:999px;z-index:40;font-size:14px}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script src="data.js"></script>
+<script>
+(() => {
+const D = window.APP_DATA;
+const $ = s => document.querySelector(s);
+const app = $('#app');
+
+// ---------- state (saved on this device only) ----------
+const KEY = 'affirm52';
+const S = Object.assign({
+  onboarded:false, lang:'both', theme:'light', fs:20,
+  start: new Date(Date.now() - new Date().getTimezoneOffset()*60000).toISOString().slice(0,10),
+  log:{},     // { "1": ["2026-12-20", ...] }  days practiced per week
+  journal:{}, // { "2026-12-20": { w:1, text:"..." } }
+  sleepMins:20
+}, JSON.parse(localStorage.getItem(KEY) || '{}'));
+S.journal = S.journal || {};
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+const ymd = d => new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10);   // local date
+const today = () => ymd(new Date());
+
+// ---------- UI words in both languages ----------
+const W = {
+  appTitle:['52 Weekly Affirmations','52 வார உறுதிமொழிகள்'],
+  week:['Week','வாரம்'], of:['of 52','/ 52'],
+  thisWeek:['This week','இந்த வாரம்'], open:['Open this week','இந்த வாரத்தைத் திற'],
+  allWeeks:['All weeks','அனைத்து வாரங்கள்'], begin:['Begin Here','இங்கே தொடங்குங்கள்'],
+  soon:['Coming soon','விரைவில் வரும்'],
+  poster:['Poster','போஸ்டர்'], read:['Read','வாசி'], focus:['One line','ஒரு வரி'], practice:['Practice','பயிற்சி'],
+  listen:['Listen','கேளுங்கள்'], stop:['Stop','நிறுத்து'],
+  prev:['Back','முந்தைய'], next:['Next','அடுத்து'], line:['Line','வரி'],
+  doneToday:['I practiced today','இன்று பயிற்சி செய்தேன்'], doneAlready:['Done today ✓','இன்று முடிந்தது ✓'],
+  daysThisWeek:['days practiced this week','நாட்கள் இந்த வாரம் பயிற்சி செய்தீர்கள்'],
+  skip:['Skip','தவிர்'], start:['Begin Week 1','வாரம் 1 தொடங்கு'],
+  language:['Language','மொழி'], startDate:['I start on','நான் தொடங்கும் நாள்'],
+  settings:['Settings','அமைப்புகள்'], theme:['Theme','தோற்றம்'], textSize:['Text size','எழுத்து அளவு'],
+  light:['Light','வெளிச்சம்'], sepia:['Sepia','செபியா'], dark:['Dark','இருள்'], night:['Bedtime','தூக்க நேரம்'],
+  howto:['How to Use','எப்படி பயன்படுத்துவது'], intro:['Show intro again','அறிமுகத்தை மீண்டும் காட்டு'],
+  close:['Close','மூடு'], finish:['Finish','முடி'], tapZoom:['Tap poster to zoom','பெரிதாக்க போஸ்டரைத் தொடுங்கள்'],
+  share:['Share','பகிர்'], greatJob:['Well done. See you at bedtime.','அருமை. தூங்கும் முன் மீண்டும் சந்திப்போம்.'],
+  saved:['Saved','சேமிக்கப்பட்டது'],
+  // sleep timer
+  sleep:['Sleep timer','தூக்க நேரம்'], sleepMins:['Play softly for','மென்மையாக ஒலிக்கும் நேரம்'],
+  minutes:['min','நிமி'], sleepStart:['Start','தொடங்கு'], sleepLeft:['left','மீதம்'],
+  voice:['Voice','குரல்'],
+  // journal
+  journal:['Journal','நாட்குறிப்பு'], feelQ:['How did I feel today?','இன்று நான் எப்படி உணர்ந்தேன்?'],
+  journalHint:['Saved on this phone only.','இந்த ஃபோனில் மட்டுமே சேமிக்கப்படும்.'],
+  noEntries:['No entries yet.','இன்னும் பதிவுகள் இல்லை.'],
+  // wallpaper, search, celebrations
+  wallpaper:['Save as wallpaper','வால்பேப்பராக சேமி'],
+  search:['Search a topic: money, sleep, பணம்…','தலைப்பைத் தேடுங்கள்: பணம், தூக்கம்…'],
+  noMatch:['No matching week.','பொருந்தும் வாரம் இல்லை.'],
+  streak:['day streak','நாள் தொடர்ச்சி'],
+  bloomT:['Week complete!','வாரம் நிறைவு!'],
+  bloomB:['7 of 7 days. Your seed has bloomed.','7 நாட்களில் 7. உங்கள் விதை மலர்ந்துவிட்டது.'],
+  // backup
+  backup:['Backup & restore','காப்பு & மீட்பு'], exportB:['Export backup','காப்பு எடு'], importB:['Restore from file','கோப்பிலிருந்து மீட்டெடு'],
+  restoreQ:['Replace your progress and journal on this phone with the backup?','இந்த ஃபோனில் உள்ள முன்னேற்றம் மற்றும் நாட்குறிப்பை காப்புக் கோப்பால் மாற்றவா?'],
+  restored:['Restored','மீட்டெடுக்கப்பட்டது'], badFile:['Not a valid backup file','சரியான காப்புக் கோப்பு அல்ல']
+};
+// label: shows English, Tamil, or both depending on chosen language
+const L = (k, sep=' · ') => {
+  const [e,t] = W[k];
+  if (S.lang==='en') return `<span class="en">${e}</span>`;
+  if (S.lang==='ta') return `<span class="ta">${t}</span>`;
+  return `<span class="en">${e}</span>${sep}<span class="ta">${t}</span>`;
+};
+const both = (en, ta, cls='') => {
+  const e = `<div class="en ${cls}">${en}</div>`, t = `<div class="ta ${cls}">${ta}</div>`;
+  return S.lang==='en' ? e : S.lang==='ta' ? t : e + t;
+};
+
+// ---------- helpers ----------
+function currentWeek(){
+  const d = Math.round((new Date(today()) - new Date(S.start)) / 86400000);
+  return Math.min(52, Math.max(1, Math.floor(d/7) + 1));
+}
+const weekData = n => D.weeks.find(w => w.n === n);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function streak(){                       // consecutive days (ending today or yesterday) with any practice
+  const days = new Set(Object.values(S.log).flat());
+  let n = 0, d = new Date();
+  if (!days.has(today())) d.setDate(d.getDate()-1);
+  while (days.has(ymd(d))){ n++; d.setDate(d.getDate()-1); }
+  return n;
+}
+function searchWeeks(q){
+  q = q.trim().toLowerCase(); if (!q) return [];
+  return D.topics.map((t,i)=>({n:i+1,t})).filter(({n,t}) => {
+    const w = weekData(n);
+    const hay = (t.join(' ') + (w ? ' ' + w.lines.map(l=>l.en+' '+l.ta).join(' ') : '')).toLowerCase();
+    return q.split(/\s+/).every(word => hay.includes(word));
+  });
+}
+function toast(msg){ const t=document.createElement('div'); t.className='toast'; t.innerHTML=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),1800); }
+function applyLook(){
+  document.documentElement.dataset.theme = S.theme;
+  document.documentElement.style.setProperty('--fs', S.fs+'px');
+}
+
+
+// ---------- header ----------
+function header(title, back){
+  return `<header class="bar">
+    ${back ? `<button class="icon-btn" data-go="home" aria-label="Back">←</button>` : ''}
+    <h1>${title}</h1>
+    <button class="icon-btn" data-sheet="journal" aria-label="Journal">📝</button>
+    <button class="icon-btn" data-sheet="howto" aria-label="How to use">?</button>
+    <button class="icon-btn" data-sheet="settings" aria-label="Settings">⚙</button>
+  </header>`;
+}
+
+// ---------- onboarding ----------
+let ob = 0;
+function renderOnboarding(){
+  const s = D.intro[ob], last = ob === D.intro.length-1;
+  let el = $('.onb'); if (!el){ el=document.createElement('div'); el.className='onb'; document.body.appendChild(el); }
+  el.innerHTML = `
+    <button class="skip" data-ob="skip">Skip · தவிர்</button>
+    <div class="slide">
+      <div class="big">${s.icon}</div>
+      <h2 class="en">${s.en.t}</h2>
+      <div class="ta t">${s.ta.t}</div>
+      <p class="en">${s.en.b}</p>
+      <p class="ta">${s.ta.b}</p>
+      ${s.setup ? `
+        <label>Language · மொழி<br>
+          <span class="pill" style="margin-top:6px">
+            ${['en','ta','both'].map(l=>`<button data-lang="${l}" class="${S.lang===l?'on':''}">${{en:'English',ta:'தமிழ்',both:'Both · இரண்டும்'}[l]}</button>`).join('')}
+          </span></label>
+        <label>I start on · நான் தொடங்கும் நாள்<br><input type="date" id="startDate" value="${S.start}"></label>` : ''}
+    </div>
+    <div class="dots">${D.intro.map((_,i)=>`<i class="${i===ob?'on':''}"></i>`).join('')}</div>
+    <div class="nav">
+      <button class="btn ghost" style="visibility:${ob?'visible':'hidden'}" data-ob="prev">← Back · முந்தைய</button>
+      <button class="btn" data-ob="${last?'done':'next'}">${last?'Begin Week 1 · வாரம் 1 தொடங்கு':'Next · அடுத்து →'}</button>
+    </div>`;
+}
+function finishOnboarding(){
+  const d = $('#startDate'); if (d && d.value) S.start = d.value;
+  S.onboarded = true; save(); $('.onb')?.remove(); render();
+}
+
+// ---------- home ----------
+function renderHome(){
+  const cw = currentWeek(), w = weekData(cw);
+  const days = (S.log[cw]||[]).length;
+  let dots = '';
+  for (let i=1;i<=52;i++) dots += `<i class="${i<cw?'done':i===cw?'now':''}"></i>`;
+  let tiles = `<button class="tile zero" data-sheet="howto"><b>0</b>${L('begin','<br>')}</button>`;
+  for (let i=1;i<=52;i++){
+    const has = !!weekData(i);
+    const done7 = (S.log[i]||[]).length >= 7;
+    tiles += `<button class="tile ${has?'':'lock'} ${i===cw?'cur':''}" ${has?`data-week="${i}"`:''} title="${esc(D.topics[i-1][0])}"><b>${i}</b>${done7?'🪷':has?'':'🔒'}</button>`;
+  }
+  const st = streak();
+  app.innerHTML = header(L('appTitle')) + `
+  <div class="wrap">
+    <div class="hero">
+      <div class="wk">${L('thisWeek')} — ${W.week[0]} ${cw} ${W.of[0]}</div>
+      ${w ? `<h2 class="en">${w.title.en}</h2><div class="ta">${w.title.ta}</div>`
+          : `<h2>${L('soon')}</h2>`}
+      <div class="progress" aria-label="Progress">${dots}</div>
+      <div style="font-size:14px;opacity:.9">${days}/7 ${L('daysThisWeek')}${st?` &nbsp;·&nbsp; 🪷 ${st} ${L('streak')}`:''}</div>
+      ${w ? `<button class="btn" data-week="${cw}">${L('open')} →</button>` : ''}
+    </div>
+    <input id="q" class="search" type="search" placeholder="🔍 ${esc(W.search[S.lang==='ta'?1:0])}" autocomplete="off">
+    <div id="results"></div>
+    <h3 style="color:var(--brand)">${L('allWeeks')}</h3>
+    <div class="grid">${tiles}</div>
+  </div>`;
+}
+
+// ---------- week ----------
+let view = { week:1, tab:'poster', line:0, step:0 };
+function linesHTML(w){
+  return `<ol>${w.lines.map(l=>`<li>${both(l.en,l.ta)}</li>`).join('')}</ol>`;
+}
+function renderWeek(){
+  const w = weekData(view.week);
+  const tabs = ['poster','read','focus','practice'];
+  const doneToday = (S.log[w.n]||[]).includes(today());
+  let body = '';
+
+  if (view.tab==='poster'){
+    body = `<img class="poster" src="${w.poster}" alt="Week ${w.n} poster: ${w.title.en}" data-zoom>
+      <p class="muted" style="text-align:center;font-size:14px">${L('tapZoom')}</p>
+      <div class="row" style="justify-content:center"><button class="btn ghost" data-share>${L('share')}</button><button class="btn ghost" data-wall>📱 ${L('wallpaper')}</button></div>`;
+  }
+  if (view.tab==='read'){
+    body = `${sizeTools()}
+      <div class="card aff">
+        ${S.lang!=='ta'?`<div class="title-en en">${w.title.en}</div>`:''}
+        ${S.lang!=='en'?`<div class="title-ta ta">${w.title.ta}</div>`:''}
+        <div style="height:8px"></div>${linesHTML(w)}
+      </div>`;
+  }
+  if (view.tab==='focus'){
+    const l = w.lines[view.line];
+    body = `${sizeTools()}
+      <div class="card focus">
+        <div class="counter">${W.line[0]} / ${W.line[1]} ${view.line+1} / ${w.lines.length}</div>
+        ${both(l.en,l.ta)}
+        <div class="focus-nav">
+          <button class="btn ghost" data-line="-1" ${view.line?'':'disabled'}>← ${L('prev')}</button>
+          <button class="btn" data-line="1">${view.line===w.lines.length-1?'↺':L('next')+' →'}</button>
+        </div>
+      </div>`;
+  }
+  if (view.tab==='practice'){
+    const st = D.steps;
+    if (view.step < st.length){
+      const s = st[view.step];
+      let extra = '';
+      if (view.step===1) extra = `<div class="breath">🌬️</div>`;
+      if (view.step===2) extra = `<div class="aff" style="text-align:left;margin-top:12px">${linesHTML(w)}</div>`;
+      body = `<div class="card step">
+        <div class="stepper">${st.map((_,i)=>`<i class="${i<=view.step?'on':''}"></i>`).join('')}</div>
+        <div class="ico">${s.i}</div>
+        <h2 class="en" style="margin:6px 0 0">${s.en}</h2>
+        <div class="ta" style="font-size:20px;font-weight:700;color:var(--brand2)">${s.ta}</div>
+        ${both(s.den,s.dta,'muted')}
+        ${extra}
+        <div class="focus-nav">
+          <button class="btn ghost" data-step="-1" ${view.step?'':'disabled'}>← ${L('prev')}</button>
+          <button class="btn" data-step="1">${view.step===st.length-1?L('finish'):L('next')+' →'}</button>
+        </div></div>`;
+    } else {
+      body = `<div class="card done-box"><div class="big">🪷</div>${both(W.greatJob[0],W.greatJob[1])}
+        <div style="margin-top:14px"><button class="btn ghost" data-step="reset">↺</button></div></div>`;
+    }
+  }
+
+  const days = (S.log[w.n]||[]).length;
+  app.innerHTML = header(`${W.week[0]} ${w.n} · ${W.week[1]} ${w.n}`, true) + `
+  <div class="tabs">${tabs.map(t=>`<button data-tab="${t}" class="${view.tab===t?'on':''}">${L(t,'<br>')}</button>`).join('')}</div>
+  <div class="wrap">
+    ${body}
+    <div class="card row" style="justify-content:space-between">
+      <span class="row">${(S.lang==='both'?['en','ta']:[S.lang]).map(l=>`<button class="btn ghost" data-speak="${l}">🔊 ${l==='en'?'English':'தமிழ்'}</button>`).join('')}</span>
+      <button class="btn ${doneToday?'ghost':''}" data-done>${doneToday?L('doneAlready'):L('doneToday')}</button>
+      <button class="btn ghost" data-sheet="sleep" style="width:100%">🌙 ${L('sleep')}</button>
+    </div>
+    <div class="card">
+      <label for="jtext" style="font-weight:700;color:var(--brand)">📝 ${L('feelQ')}</label>
+      <textarea id="jtext" class="jtext" rows="3">${esc((S.journal[today()]||{}).text||'')}</textarea>
+      <div class="muted" style="font-size:13px">🔒 ${L('journalHint')}</div>
+    </div>
+    <p class="muted" style="text-align:center;font-size:14px">${days}/7 ${L('daysThisWeek')}</p>
+  </div>`;
+}
+function sizeTools(){
+  return `<div class="tools">
+    <span class="pill">${['en','ta','both'].map(l=>`<button data-lang="${l}" class="${S.lang===l?'on':''}">${{en:'EN',ta:'தமிழ்',both:'EN+தமிழ்'}[l]}</button>`).join('')}</span>
+    <span class="pill"><button data-fs="-2" aria-label="Smaller text">A−</button><button data-fs="2" aria-label="Bigger text">A+</button></span>
+  </div>`;
+}
+
+// ---------- listen: recorded neural voice + soft drone + singing bowl ----------
+// Audio files: audio/week-NN/en-LL.mp3 and ta-LL.mp3 (LL 00 = title). Falls back to the browser voice.
+let AC = null, drone = null, playing = false, player = null, speakLang = null;
+const ctx = () => (AC = AC || new (window.AudioContext||window.webkitAudioContext)());
+function bowl(){                        // singing-bowl strike: inharmonic partials, long decay
+  const c = ctx(), t = c.currentTime;
+  [[392,.18],[1082,.07],[2117,.03]].forEach(([f,g]) => {
+    const o=c.createOscillator(), a=c.createGain();
+    o.frequency.value=f; a.gain.setValueAtTime(0,t); a.gain.linearRampToValueAtTime(g,t+.02);
+    a.gain.exponentialRampToValueAtTime(.0001,t+7); o.connect(a).connect(c.destination); o.start(t); o.stop(t+7.2);
+  });
+}
+function startDrone(){                  // tanpura-like hum: root, fifth, octave, slow breathing swell
+  const c = ctx(), t = c.currentTime, out = c.createGain(), lp = c.createBiquadFilter();
+  lp.type='lowpass'; lp.frequency.value=700; out.gain.setValueAtTime(0,t); out.gain.linearRampToValueAtTime(.045,t+3);
+  const lfo=c.createOscillator(), lg=c.createGain(); lfo.frequency.value=.08; lg.gain.value=.015; lfo.connect(lg).connect(out.gain); lfo.start();
+  const oscs=[130.81,130.95,196,261.63].map((f,i)=>{ const o=c.createOscillator(); o.type=i%2?'sine':'triangle'; o.frequency.value=f; o.connect(lp); o.start(); return o; });
+  lp.connect(out).connect(c.destination);
+  drone={out,oscs:[...oscs,lfo]};
+}
+function stopDrone(){
+  if (!drone) return; const c=ctx(), d=drone; drone=null;
+  d.out.gain.cancelScheduledValues(c.currentTime); d.out.gain.setValueAtTime(d.out.gain.value,c.currentTime);
+  d.out.gain.linearRampToValueAtTime(0,c.currentTime+2.5); setTimeout(()=>d.oscs.forEach(o=>o.stop()),2700);
+}
+const wait = ms => new Promise(r => setTimeout(r, ms));
+function playFile(src, vol=1){
+  return new Promise((ok, bad) => { player = new Audio(src); player.volume = vol; player.onended = ok; player.onerror = bad; player.play().catch(bad); });
+}
+function sayBrowser(text, lang){        // fallback only
+  return new Promise(ok => { if (!('speechSynthesis' in window)) return ok();
+    const u=new SpeechSynthesisUtterance(text); u.lang=lang; u.rate=.75; u.pitch=.9; u.onend=ok; u.onerror=ok; speechSynthesis.speak(u); });
+}
+function highlight(i){
+  document.querySelectorAll('.aff li').forEach((li,k)=>li.classList.toggle('now',k===i));
+  const li=document.querySelectorAll('.aff li')[i]; if (li) li.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function stopSpeech(){
+  playing=false; if (player){ player.pause(); player=null; }
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  stopDrone(); highlight(-1); speakLang=null;
+  document.querySelectorAll('[data-speak]').forEach(b=>b.innerHTML='🔊 '+(b.dataset.speak==='en'?'English':'தமிழ்'));
+}
+async function speak(lang, btn){
+  if (playing){ const same = speakLang===lang; stopSpeech(); if (same) return; }
+  playing = true; speakLang = lang; btn.innerHTML='⏹ '+L('stop');
+  const w = weekData(view.week), dir = `audio/week-${String(w.n).padStart(2,'0')}`;
+  const idx = view.tab==='focus' ? [view.line] : w.lines.map((_,i)=>i);
+  const langs = [lang];
+  ctx().resume(); startDrone(); bowl(); await wait(3500);
+  for (const i of idx){
+    if (!playing) return; highlight(i);
+    for (const lang of langs){
+      if (!playing) return;
+      const file = `${dir}/${lang}-${String(i+1).padStart(2,'0')}.mp3`;
+      try { await playFile(file); } catch(_) { await sayBrowser(w.lines[i][lang], lang==='en'?'en-IN':'ta-IN'); }
+      await wait(2200);   // a breath between lines
+    }
+  }
+  if (!playing) return;
+  bowl(); await wait(4000); stopSpeech();
+}
+// ---------- sleep timer: loops the affirmation softly, fades out over the last 3 minutes ----------
+let sleeping = false, sleepTick = null;
+async function startSleep(lang, mins){
+  stopSpeech(); sleeping = true;
+  const w = weekData(view.week), dir = `audio/week-${String(w.n).padStart(2,'0')}`;
+  const end = Date.now() + mins*60000, FADE = Math.min(3, mins/2)*60000;
+  const box = document.createElement('div'); box.className='sleepbox';
+  box.innerHTML = `<div style="font-size:40px">🌙</div><div class="time"></div><div class="ln ${lang}"></div>
+    <button data-sleepstop>${W.stop[lang==='ta'?1:0]}</button>`;
+  document.body.appendChild(box);
+  const t = box.querySelector('.time'), ln = box.querySelector('.ln');
+  const fade = () => Math.max(0, Math.min(1, (end - Date.now()) / FADE));
+  const tick = () => { const s=Math.max(0,Math.ceil((end-Date.now())/1000)); t.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; };
+  tick(); sleepTick = setInterval(tick, 1000);
+  try { await navigator.wakeLock?.request('screen'); } catch(_){}
+  ctx().resume(); startDrone(); bowl(); await wait(5000);
+  while (sleeping && Date.now() < end){
+    for (let i=0; i<w.lines.length && sleeping && Date.now() < end; i++){
+      const f = fade();
+      if (drone) drone.out.gain.setTargetAtTime(.045*f, ctx().currentTime, 2);
+      ln.textContent = w.lines[i][lang];
+      try { await playFile(`${dir}/${lang}-${String(i+1).padStart(2,'0')}.mp3`, .65*f); }
+      catch(_){ await sayBrowser(w.lines[i][lang], lang==='en'?'en-IN':'ta-IN'); }
+      await wait(3500);                       // longer, sleepier pauses
+    }
+    if (sleeping) await wait(6000);           // rest between rounds
+  }
+  stopSleep();
+}
+function stopSleep(){
+  sleeping = false; clearInterval(sleepTick);
+  if (player){ player.pause(); player=null; }
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  stopDrone(); $('.sleepbox')?.remove();
+}
+
+// ---------- save poster as phone wallpaper (1080 x 2340, poster on a blurred background) ----------
+async function saveWallpaper(){
+  const w = weekData(view.week), img = new Image();
+  img.src = w.poster; await img.decode();
+  const W2 = 1080, H2 = 2340, cv = document.createElement('canvas'); cv.width=W2; cv.height=H2;
+  const g = cv.getContext('2d');
+  const cover = Math.max(W2/img.width, H2/img.height);   // background fills the screen
+  g.filter = 'blur(40px) brightness(.7)';
+  g.drawImage(img, (W2-img.width*cover)/2, (H2-img.height*cover)/2, img.width*cover, img.height*cover);
+  g.filter = 'none';
+  const fit = W2/img.width, ph = img.height*fit, y = (H2-ph)/2 + 120;   // leave room for the clock
+  g.shadowColor='rgba(0,0,0,.45)'; g.shadowBlur=40; g.drawImage(img, 0, y, W2, ph);
+  const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .92));
+  const file = new File([blob], `affirmation-week-${w.n}-wallpaper.jpg`, {type:'image/jpeg'});
+  if (navigator.canShare && navigator.canShare({files:[file]})) { try { return await navigator.share({files:[file]}); } catch(_){ return; } }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=file.name; a.click();
+}
+
+// ---------- celebration: lotus bloom at 7 of 7 days ----------
+function showBloom(){
+  const b=document.createElement('div'); b.className='bloom';
+  const petals=[-72,-48,-24,0,24,48,72].map((r,i)=>`<i style="--r:${r}deg;animation-delay:${i*.08}s"></i>`).join('');
+  b.innerHTML=`<div class="lotus">${petals}<span class="c"></span></div>
+    <h2 class="en">${W.bloomT[0]}</h2><div class="ta" style="font-size:22px;font-weight:700">${W.bloomT[1]}</div>
+    ${S.lang!=='ta'?`<p class="en">${W.bloomB[0]}</p>`:''}${S.lang!=='en'?`<p class="ta">${W.bloomB[1]}</p>`:''}
+    <p>🪷 ${streak()} ${L('streak')}</p>`;
+  b.onclick=()=>b.remove(); document.body.appendChild(b); setTimeout(()=>b.remove(),6000);
+}
+
+// ---------- backup & restore ----------
+function exportBackup(){
+  const data = JSON.stringify({app:'affirm52', v:1, saved:new Date().toISOString(), data:S}, null, 2);
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));
+  a.download=`affirmations-backup-${today()}.json`; a.click();
+}
+function importBackup(file){
+  const r = new FileReader();
+  r.onload = () => {
+    try{
+      const j = JSON.parse(r.result);
+      if (j.app!=='affirm52' || !j.data || typeof j.data.log!=='object') throw 0;
+      if (!confirm(W.restoreQ[0]+'\n'+W.restoreQ[1])) return;
+      Object.assign(S, j.data); S.journal = S.journal||{}; save(); $('.sheet')?.remove(); render(); toast(L('restored'));
+    }catch(_){ toast(L('badFile')); }
+  };
+  r.readAsText(file);
+}
+// ---------- sheets ----------
+function openSheet(kind){
+  const el = document.createElement('div'); el.className='sheet';
+  let inner = '';
+  if (kind==='howto'){
+    inner = `<h3>${L('howto')}</h3><div class="howto"><ul>${D.howto.map(h=>`<li><span class="i">${h.i}</span><div>${both(h.en,h.ta)}</div></li>`).join('')}</ul></div>
+      <div class="row" style="margin-top:14px"><button class="btn ghost" data-intro>${L('intro')}</button></div>`;
+  } else if (kind==='journal'){
+    const days = Object.keys(S.journal).sort().reverse();
+    inner = `<h3>📝 ${L('journal')}</h3><div class="muted" style="font-size:13px">🔒 ${L('journalHint')}</div>`
+      + (days.length ? days.map(d=>`<div class="entry"><div class="d">${new Date(d).toLocaleDateString(S.lang==='ta'?'ta-IN':'en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'})} · ${W.week[S.lang==='ta'?1:0]} ${S.journal[d].w}</div><p>${esc(S.journal[d].text)}</p></div>`).join('')
+         : `<p class="muted">${L('noEntries')}</p>`);
+  } else if (kind==='sleep'){
+    const langs = S.lang==='both' ? ['en','ta'] : [S.lang];
+    inner = `<h3>🌙 ${L('sleep')}</h3>
+      <div class="item"><span>${L('sleepMins')}</span><span class="pill">${[10,20,30].map(m=>`<button data-mins="${m}" class="${S.sleepMins===m?'on':''}">${m} ${W.minutes[S.lang==='ta'?1:0]}</button>`).join('')}</span></div>
+      <div class="row" style="margin-top:14px">${langs.map(l=>`<button class="btn" data-sleepgo="${l}">🌙 ${l==='en'?'English':'தமிழ்'}</button>`).join('')}</div>`;
+  } else {
+    inner = `<h3>${L('settings')}</h3>
+      <div class="item"><span>${L('language')}</span><span class="pill">${['en','ta','both'].map(l=>`<button data-lang="${l}" class="${S.lang===l?'on':''}">${{en:'EN',ta:'தமிழ்',both:'Both'}[l]}</button>`).join('')}</span></div>
+      <div class="item"><span>${L('theme')}</span><span class="pill">${['light','sepia','dark','night'].map(t=>`<button data-th="${t}" class="${S.theme===t?'on':''}">${W[t][S.lang==='ta'?1:0]}</button>`).join('')}</span></div>
+      <div class="item"><span>${L('textSize')} (${S.fs})</span><span class="pill"><button data-fs="-2">A−</button><button data-fs="2">A+</button></span></div>
+      <div class="item"><span>${L('startDate')}</span><input type="date" id="setStart" value="${S.start}"></div>
+      <div class="item" style="flex-wrap:wrap"><span>💾 ${L('backup')}</span><span class="row"><button class="btn ghost" data-export>${L('exportB')}</button><label class="btn ghost">${L('importB')}<input type="file" id="importFile" accept=".json,application/json" hidden></label></span></div>`;
+  }
+  el.innerHTML = `<div class="panel">${inner}<div style="margin-top:16px"><button class="btn" data-close>${L('close')}</button></div></div>`;
+  el.addEventListener('click', e => { if (e.target===el) el.remove(); });
+  document.body.appendChild(el);
+}
+
+// ---------- routing ----------
+let route = 'home';
+function render(){
+  applyLook();
+  if (!S.onboarded){ renderOnboarding(); return; }
+  route==='home' ? renderHome() : renderWeek();
+}
+
+// ---------- one click handler for everything ----------
+document.addEventListener('click', e => {
+  const b = e.target.closest('button,[data-zoom]'); if (!b) return;
+  const d = b.dataset;
+  if (d.ob){
+    if (d.ob==='next') ob++; else if (d.ob==='prev') ob--; else return finishOnboarding();
+    return renderOnboarding();
+  }
+  if (d.lang){ S.lang=d.lang; save(); if(!S.onboarded) return renderOnboarding(); refreshSheet(); return render(); }
+  if (d.th){ S.theme=d.th; save(); refreshSheet(); return render(); }
+  if (d.fs){ S.fs=Math.min(34,Math.max(14,S.fs+ +d.fs)); save(); refreshSheet(); return render(); }
+  if (d.go==='home'){ stopSpeech(); route='home'; return render(); }
+  if (d.week){ view={week:+d.week,tab:'poster',line:0,step:0}; route='week'; scrollTo(0,0); return render(); }
+  if (d.tab){ stopSpeech(); view.tab=d.tab; return render(); }
+  if (d.line){ stopSpeech(); const n=weekData(view.week).lines.length; view.line = (+d.line>0 && view.line===n-1) ? 0 : view.line + +d.line; return render(); }
+  if (d.step){ view.step = d.step==='reset' ? 0 : view.step + +d.step; if (view.step>=D.steps.length) markDone(); return render(); }
+  if ('speak' in d) return speak(d.speak, b);
+  if (d.mins){ S.sleepMins=+d.mins; save(); b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); return; }
+  if (d.sleepgo){ b.closest('.sheet').remove(); return startSleep(d.sleepgo, S.sleepMins); }
+  if ('sleepstop' in d) return stopSleep();
+  if ('wall' in d) return saveWallpaper();
+  if ('export' in d) return exportBackup();
+  if ('done' in d){ markDone(); return render(); }
+  if ('zoom' in d) return openZoom(b.src);
+  if ('share' in d) return sharePoster();
+  if (d.sheet) return openSheet(d.sheet);
+  if ('close' in d){ b.closest('.sheet').remove(); return; }
+  if ('intro' in d){ b.closest('.sheet').remove(); S.onboarded=false; ob=0; save(); return render(); }
+});
+document.addEventListener('change', e => {
+  if (e.target.id==='importFile' && e.target.files[0]) return importBackup(e.target.files[0]);
+  if (e.target.id==='setStart' && e.target.value){ S.start=e.target.value; save(); render(); toast(L('saved')); }
+});
+let jTimer;
+document.addEventListener('input', e => {
+  if (e.target.id==='q'){
+    const res = searchWeeks(e.target.value), out = $('#results');
+    out.innerHTML = !e.target.value.trim() ? '' : res.length ? res.map(({n,t})=>{ const has=!!weekData(n);
+      return `<button class="result ${has?'':'lock'}" ${has?`data-week="${n}"`:''}><b>${n}</b><span>${both(t[0],t[1])}</span>${has?'':'<span style="margin-left:auto">🔒</span>'}</button>`; }).join('')
+      : `<p class="muted">${L('noMatch')}</p>`;
+  }
+  if (e.target.id==='jtext'){
+    clearTimeout(jTimer); const v=e.target.value;
+    jTimer=setTimeout(()=>{ if (v.trim()) S.journal[today()]={w:view.week,text:v}; else delete S.journal[today()]; save(); }, 500);
+  }
+});
+function refreshSheet(){ const s=$('.sheet'); if (s){ const kind = s.querySelector('#setStart')?'settings':'howto'; s.remove(); openSheet(kind);} }
+function markDone(){
+  const k = view.week; S.log[k] = S.log[k]||[];
+  if (!S.log[k].includes(today())){ S.log[k].push(today()); if (S.log[k].length===7) setTimeout(showBloom, 300); }
+  save();
+}
+function openZoom(src){
+  const z=document.createElement('div'); z.className='zoom';
+  z.innerHTML=`<img src="${src}" alt=""><button class="close" aria-label="Close">✕</button>`;
+  z.querySelector('img').onclick=()=>z.classList.toggle('big');
+  z.querySelector('.close').onclick=()=>z.remove();
+  document.body.appendChild(z);
+}
+async function sharePoster(){
+  const w = weekData(view.week);
+  try{
+    const blob = await (await fetch(w.poster)).blob();
+    const file = new File([blob], `week-${w.n}.png`, {type:blob.type});
+    if (navigator.canShare && navigator.canShare({files:[file]})) return navigator.share({files:[file], title:w.title.en});
+  }catch(_){}
+  const a=document.createElement('a'); a.href=w.poster; a.download=`week-${w.n}.png`; a.click();
+}
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+if ('speechSynthesis' in window) speechSynthesis.getVoices();
+render();
+})();
+</script>
+</body>
+</html>
