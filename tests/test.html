@@ -1,0 +1,144 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>RUNNING</title>
+<body>
+<pre id="out"></pre>
+<script>
+// Self-test for the app. Opens ../index.html in phone-sized frames and checks every screen.
+// Run with:  python tests/run.py     (or open this page through a local web server)
+const results = [];
+const ok   = (name, cond, info='') => results.push((cond ? 'PASS ' : 'FAIL ') + name + (cond || !info ? '' : '  -> ' + info));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const WIDTHS = [360, 412];
+const LANGS = ['en', 'ta', 'both'];
+const THEMES = ['light', 'sepia', 'dark', 'night', 'contrast'];
+
+function frame(width, state, query=''){
+  localStorage.setItem('affirm52', JSON.stringify(state));
+  return new Promise(res => {
+    const f = document.createElement('iframe');
+    f.style.cssText = `width:${width}px;height:780px;border:0`;
+    document.body.appendChild(f);
+    f.onload = async () => {
+      const w = f.contentWindow; w.__errors = [];
+      w.addEventListener('error', e => w.__errors.push(e.message));
+      w.addEventListener('unhandledrejection', e => w.__errors.push(String(e.reason)));
+      await sleep(400); res({f, w, d: f.contentDocument});
+    };
+    f.src = '../index.html' + query;
+  });
+}
+const overflow = (d, width) => d.documentElement.scrollWidth > width + 1;
+const click = async (d, sel) => { const b = d.querySelector(sel); if (!b) throw new Error('missing ' + sel); b.click(); await sleep(60); };
+const base = (extra={}) => Object.assign({onboarded:true, lang:'both', start:'2026-01-01', log:{1:['2026-01-01']}}, extra);
+
+async function run(){
+  const t0 = Date.now();
+
+  // 1. Content: 52 weeks, lines, commentary, posters and audio files exist
+  {
+    const {f, w} = await frame(412, base());
+    const D = w.APP_DATA;
+    ok('content: 52 weeks', D.weeks.length === 52, D.weeks.length);
+    for (let n = 1; n <= 52; n++){
+      const wk = D.weeks.find(x => x.n === n);
+      if (!wk){ ok(`week ${n}: exists`, false); continue; }
+      const bad = wk.lines.filter(l => !l.en || !l.ta).length;
+      ok(`week ${n}: lines in both languages`, wk.lines.length > 0 && !bad);
+      ok(`week ${n}: commentary`, !!(D.commentary[n] && D.commentary[n].en && D.commentary[n].ta));
+      const nn = String(n).padStart(2, '0');
+      const files = [wk.poster, `audio/week-${nn}/en-01.mp3`, `audio/week-${nn}/ta-01.mp3`, `audio/week-${nn}/en-c.mp3`, `audio/week-${nn}/ta-c.mp3`];
+      const head = p => fetch('../' + p, {method:'HEAD', cache:'no-store'}).then(r => r.ok).catch(() => false);
+      const st = await Promise.all(files.map(async p => (await head(p)) || (await sleep(300), head(p))));   // one retry
+      ok(`week ${n}: poster and audio files`, st.every(Boolean), files.filter((_, i) => !st[i]).join(', '));
+    }
+    f.remove();
+  }
+
+  // 2. Onboarding slides
+  for (const width of WIDTHS){
+    const {f, d, w} = await frame(width, {onboarded:false});
+    let slides = 0;
+    while (d.querySelector('[data-ob=next]')){ ok(`onboarding slide ${slides+1} @${width}: no overflow`, !overflow(d, width)); await click(d, '[data-ob=next]'); slides++; }
+    await click(d, '[data-ob=done]');
+    ok(`onboarding @${width}: finishes to app`, !!d.querySelector('header.bar') && !w.__errors.length, w.__errors.join(';'));
+    f.remove();
+  }
+
+  // 3. Every week, every tab, every language, two phone widths
+  for (const width of WIDTHS) for (const lang of LANGS){
+    const {f, d, w} = await frame(width, base({lang}));
+    await click(d, '[data-go=home]');
+    for (let n = 1; n <= 52; n++){
+      await click(d, `[data-week="${n}"]`);
+      const probs = [];
+      for (const tab of ['poster', 'read', 'notes', 'focus', 'practice']){
+        await click(d, `[data-tab=${tab}]`);
+        if (overflow(d, width)) probs.push(tab + ' overflows');
+        if (tab === 'read' && !d.querySelectorAll('.aff li').length) probs.push('read has no lines');
+        if (tab === 'notes' && !d.querySelector('.note')) probs.push('no commentary');
+      }
+      ok(`week ${n} [${lang} @${width}]: all tabs`, !probs.length && !w.__errors.length, probs.concat(w.__errors).join('; '));
+      await click(d, '[data-go=home]');
+    }
+    f.remove();
+  }
+
+  // 4. Home, Today (morning and night), favourites and every sheet, in every theme
+  for (const theme of THEMES) for (const lang of LANGS){
+    const width = 360;
+    const {f, d, w} = await frame(width, base({lang, theme, fav:['1-0']}), '?go=am');
+    const probs = [];
+    const chk = name => { if (overflow(d, width)) probs.push(name + ' overflows'); };
+    chk('today-am');
+    await click(d, '[data-mode=pm]'); chk('today-pm');
+    await click(d, '[data-go=home]'); chk('home');
+    if (!d.querySelector('[data-week="52"]')) probs.push('home missing week 52');
+    await click(d, '[data-go=fav]'); chk('favourites');
+    if (!d.querySelector('.aff li')) probs.push('favourite not listed');
+    for (const sheet of ['settings', 'journal', 'howto']){
+      await click(d, `[data-sheet=${sheet}]`); chk(sheet);
+      if (!d.querySelector('.sheet[role=dialog]')) probs.push(sheet + ' not a dialog');
+      await click(d, '.sheet [data-close]');
+    }
+    ok(`screens [${theme}, ${lang}]`, !probs.length && !w.__errors.length, probs.concat(w.__errors).join('; '));
+    f.remove();
+  }
+
+  // 5. Features: search, mark done, favourite toggle, reflection after 7 days
+  {
+    const days = ['2026-01-01','2026-01-02','2026-01-03','2026-01-04','2026-01-05','2026-01-06'];
+    const {f, d, w} = await frame(412, base({start:'2026-01-01', log:{1:days}}));
+    await click(d, '[data-go=home]');
+    const q = d.querySelector('#q'); q.value = 'money'; q.dispatchEvent(new Event('input', {bubbles:true})); await sleep(50);
+    ok('search "money" finds weeks', d.querySelectorAll('#results [data-week]').length >= 3);
+    q.value = 'பணம்'; q.dispatchEvent(new Event('input', {bubbles:true})); await sleep(50);
+    ok('search in Tamil finds weeks', d.querySelectorAll('#results [data-week]').length >= 1);
+    await click(d, '[data-week="1"]'); await click(d, '[data-tab=read]');
+    await click(d, '[data-fav="1-0"]');
+    ok('favourite toggles on', JSON.parse(w.localStorage.affirm52).fav.includes('1-0'));
+    await click(d, '[data-done]'); await sleep(500);
+    ok('7th day shows bloom with reflection button', !!d.querySelector('.bloom [data-sheet=reflect]'));
+    ok('reflection box on week page', !!d.querySelector('.wrap #rtext'));
+    ok('no script errors', !w.__errors.length, w.__errors.join(';'));
+    f.remove();
+  }
+
+  // 6. Accessibility basics
+  {
+    const {f, d} = await frame(412, base());
+    await click(d, '[data-go=home]');
+    const unlabeled = [...d.querySelectorAll('button')].filter(b => !(b.getAttribute('aria-label') || b.textContent.trim().replace(/[^\p{L}\p{N}]/gu, '')));
+    ok('home: every button has a name', !unlabeled.length, unlabeled.map(b => b.outerHTML.slice(0, 60)).join(' | '));
+    ok('Tamil text marked lang="ta"', !!d.querySelector('[lang=ta]'));
+    ok('search has a label', !!d.querySelector('#q').getAttribute('aria-label'));
+    f.remove();
+  }
+
+  const fails = results.filter(r => r.startsWith('FAIL'));
+  results.push(`\n${results.length - fails.length} passed, ${fails.length} failed in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
+  document.getElementById('out').textContent = results.join('\n');
+  document.title = fails.length ? 'FAILED' : 'PASSED';
+}
+run().catch(e => { document.getElementById('out').textContent = results.join('\n') + '\nCRASH ' + e.stack; document.title = 'FAILED'; });
+</script>

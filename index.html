@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ta">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -18,8 +18,9 @@
 }
 [data-theme=dark]{--bg:#17121f;--card:#221a2e;--ink:#f1e9f7;--muted:#b3a5c4;--line:#3a2d4b;--brand:#c79be0;--brand2:#e3b8f0}
 [data-theme=sepia]{--bg:#f3e8d4;--card:#fbf3e4;--ink:#3b2e1d;--muted:#7a6650;--line:#e4d3b5}
-[data-theme=night]{--bg:#000;--card:#0a0a0a;--ink:#8a7a6a;--muted:#5a4e44;--line:#1a1a1a;--brand:#a0805f;--brand2:#a0805f;--gold:#6a5535}
+[data-theme=night]{--bg:#000;--card:#0a0a0a;--ink:#9a8a78;--muted:#8a7a6a;--line:#1a1a1a;--brand:#a0805f;--brand2:#a0805f;--gold:#6a5535}
 [data-theme=contrast]{--bg:#000;--card:#000;--ink:#fff;--muted:#f0f0f0;--line:#fff;--brand:#ffd400;--brand2:#ffd400;--gold:#ffd400}
+[data-theme=dark] .btn:not(.ghost),[data-theme=dark] .pill button.on,[data-theme=dark] .tabs button.on{color:#1a1024}
 [data-theme=contrast] .btn,[data-theme=contrast] .pill button.on{color:#000}
 [data-theme=contrast] .hero{background:#000;border:2px solid #ffd400}
 [data-theme=contrast] .card{border-width:2px}
@@ -32,7 +33,7 @@ input[type=range]{width:160px;accent-color:var(--brand)}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--en);-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer}
-.ta{font-family:var(--ta);line-height:1.85}
+.ta{font-family:var(--ta);line-height:1.85;overflow-wrap:anywhere}
 .en{font-family:var(--en);line-height:1.55}
 .app{max-width:720px;margin:0 auto;min-height:100vh;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 header.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:12px 14px;background:var(--bg);border-bottom:1px solid var(--line)}
@@ -112,7 +113,12 @@ header.bar h1{flex:1;min-width:0;margin:0;font-size:15px;line-height:1.3;color:v
 .step .ico{font-size:54px}
 .breath{width:170px;height:170px;margin:20px auto;border-radius:50%;background:radial-gradient(circle,var(--gold),var(--brand2));animation:breathe 10s ease-in-out infinite;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
 @keyframes breathe{0%,100%{transform:scale(.55)}50%{transform:scale(1)}}
-@media (prefers-reduced-motion:reduce){.breath{animation:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.updbar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;max-width:560px;margin:0 auto;display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--brand);color:#fff;border-radius:16px;padding:10px 12px 10px 16px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.updbar button{border:0;border-radius:12px;padding:10px 16px;font-weight:700;background:#fff;color:var(--brand)}
+[data-theme=night] .updbar,[data-theme=contrast] .updbar,[data-theme=dark] .updbar{color:#000}
 .stepper{display:flex;justify-content:center;gap:8px;margin:8px 0 18px}
 .stepper i{width:10px;height:10px;border-radius:50%;background:var(--line)}
 .stepper i.on{background:var(--brand)}
@@ -241,6 +247,7 @@ const W = {
   reflectQ:['What shifted for you this week?','இந்த வாரம் உங்களுக்குள் என்ன மாறியது?'],
   reflectHint:['A line or two is enough. Saved on this phone only.','ஓரிரு வரிகள் போதும். இந்த ஃபோனில் மட்டுமே சேமிக்கப்படும்.'],
   reflections:['Week reflections','வாரச் சிந்தனைகள்'], dailyNotes:['Daily notes','தினசரி குறிப்புகள்'],
+  updReady:['A new version is ready','புதிய பதிப்பு தயார்'], updGo:['Refresh','புதுப்பி'],
   install:['Install app','ஆப்பை நிறுவு'], iosInstall:['Tap Share, then “Add to Home Screen”','பகிர் → “Add to Home Screen” என்பதைத் தொடுங்கள்'],
   notes:['Meaning','விளக்கம்'],
   srcBook:['A summary in our own words of this week’s commentary in Joseph Murphy’s book.','ஜோசப் மர்ஃபியின் நூலில் இந்த வாரத்திற்கான விளக்கத்தின், எங்கள் சொந்த வார்த்தைகளிலான சுருக்கம்.'],
@@ -251,12 +258,12 @@ const W = {
 // label: shows English, Tamil, or both depending on chosen language
 const L = (k, sep=' · ') => {
   const [e,t] = W[k];
-  if (S.lang==='en') return `<span class="en">${e}</span>`;
-  if (S.lang==='ta') return `<span class="ta">${t}</span>`;
-  return `<span class="en">${e}</span>${sep}<span class="ta">${t}</span>`;
+  if (S.lang==='en') return `<span class="en" lang="en">${e}</span>`;
+  if (S.lang==='ta') return `<span class="ta" lang="ta">${t}</span>`;
+  return `<span class="en" lang="en">${e}</span>${sep}<span class="ta" lang="ta">${t}</span>`;
 };
 const both = (en, ta, cls='') => {
-  const e = `<div class="en ${cls}">${en}</div>`, t = `<div class="ta ${cls}">${ta}</div>`;
+  const e = `<div class="en ${cls}" lang="en">${en}</div>`, t = `<div class="ta ${cls}" lang="ta">${ta}</div>`;
   return S.lang==='en' ? e : S.lang==='ta' ? t : e + t;
 };
 
@@ -282,7 +289,7 @@ function searchWeeks(q){
     return q.split(/\s+/).every(word => hay.includes(word));
   });
 }
-function toast(msg){ const t=document.createElement('div'); t.className='toast'; t.innerHTML=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),1800); }
+function toast(msg){ const t=document.createElement('div'); t.className='toast'; t.setAttribute('role','status'); t.innerHTML=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),1800); }
 function applyLook(){
   document.documentElement.dataset.theme = S.theme;
   document.documentElement.style.setProperty('--fs', S.fs+'px');
@@ -292,11 +299,11 @@ function applyLook(){
 // ---------- header ----------
 function header(title, back){
   return `<header class="bar">
-    ${back ? `<button class="icon-btn" data-go="home" aria-label="Back">←</button>` : ''}
+    ${back ? `<button class="icon-btn" data-go="home" aria-label="${W.prev[0]}"><span aria-hidden="true">←</span></button>` : ''}
     <h1>${title}</h1>
-    <button class="icon-btn" data-sheet="journal" aria-label="Journal">📝</button>
-    <button class="icon-btn" data-sheet="howto" aria-label="How to use">?</button>
-    <button class="icon-btn" data-sheet="settings" aria-label="Settings">⚙</button>
+    <button class="icon-btn" data-sheet="journal" aria-label="${W.journal[0]}"><span aria-hidden="true">📝</span></button>
+    <button class="icon-btn" data-sheet="howto" aria-label="${W.howto[0]}"><span aria-hidden="true">?</span></button>
+    <button class="icon-btn" data-sheet="settings" aria-label="${W.settings[0]}"><span aria-hidden="true">⚙</span></button>
   </header>`;
 }
 
@@ -337,12 +344,12 @@ function renderHome(){
   const cw = currentWeek(), w = weekData(cw);
   const days = (S.log[cw]||[]).length;
   let dots = '';
-  for (let i=1;i<=52;i++) dots += `<i class="${i<cw?'done':i===cw?'now':''}"></i>`;
+  for (let i=1;i<=52;i++) dots += `<i class="${i<cw?'done':i===cw?'now':''}" aria-hidden="true"></i>`;
   let tiles = `<button class="tile zero" data-sheet="howto"><b>0</b>${L('begin','<br>')}</button>`;
   for (let i=1;i<=52;i++){
     const has = !!weekData(i);
     const done7 = (S.log[i]||[]).length >= 7;
-    tiles += `<button class="tile ${has?'':'lock'} ${i===cw?'cur':''}" ${has?`data-week="${i}"`:''} title="${esc(has?weekData(i).title.en:D.topics[i-1][0])}"><b>${i}</b>${done7?'🪷':has?'':'🔒'}</button>`;
+    tiles += `<button class="tile ${has?'':'lock'} ${i===cw?'cur':''}" ${has?`data-week="${i}"`:''} title="${esc(has?weekData(i).title.en:D.topics[i-1][0])}" aria-label="${W.week[0]} ${i}: ${esc(has?weekData(i).title.en:D.topics[i-1][0])}${done7?', 7/7':''}${has?'':', '+W.soon[0]}"><b>${i}</b>${done7?'🪷':has?'':'🔒'}</button>`;
   }
   const st = streak();
   app.innerHTML = header(L('appTitle')) + `
@@ -351,7 +358,7 @@ function renderHome(){
       <div class="wk">${L('thisWeek')} — ${W.week[0]} ${cw} ${W.of[0]}</div>
       ${w ? `<h2 class="en">${w.title.en}</h2><div class="ta">${w.title.ta}</div>`
           : `<h2>${L('soon')}</h2>`}
-      <div class="progress" aria-label="Progress">${dots}</div>
+      <div class="progress" role="img" aria-label="${W.week[0]} ${cw} ${W.of[0]}">${dots}</div>
       <div style="font-size:14px;opacity:.9">${days}/7 ${L('daysThisWeek')}${st?` &nbsp;·&nbsp; 🪷 ${st} ${L('streak')}`:''}</div>
       <div class="row">${w ? `<button class="btn" data-go="today">☀ ${L('today')}</button><button class="btn" data-week="${cw}">${L('open')} →</button>` : ''}</div>
     </div>
@@ -362,8 +369,8 @@ function renderHome(){
       <button class="btn ghost" data-go="fav">⭐ ${L('fav')} (${S.fav.length})</button>
       ${installable() ? `<button class="btn ghost" data-install>📲 ${L('install')}</button>` : ''}
     </div>
-    <input id="q" class="search" type="search" placeholder="🔍 ${esc(W.search[S.lang==='ta'?1:0])}" autocomplete="off">
-    <div id="results"></div>
+    <input id="q" class="search" type="search" aria-label="${esc(W.search[0])}" placeholder="🔍 ${esc(W.search[S.lang==='ta'?1:0])}" autocomplete="off">
+    <div id="results" aria-live="polite"></div>
     <h3 style="color:var(--brand)">${L('allWeeks')}</h3>
     <div class="grid">${tiles}</div>
   </div>`;
@@ -539,7 +546,7 @@ function downloadICS(){
 // ---------- week ----------
 let view = { week:1, tab:'poster', line:0, step:0 };
 const isFav = (n,i) => S.fav.includes(n+'-'+i);
-const lact = (n,i) => `<span class="lact"><button data-fav="${n}-${i}" class="${isFav(n,i)?'on':''}" aria-label="Favourite">${isFav(n,i)?'★':'☆'}</button><button data-card="${n}-${i}" aria-label="Share as image">🖼</button></span>`;
+const lact = (n,i) => `<span class="lact"><button data-fav="${n}-${i}" class="${isFav(n,i)?'on':''}" aria-pressed="${isFav(n,i)}" aria-label="${W.fav[0]}">${isFav(n,i)?'★':'☆'}</button><button data-card="${n}-${i}" aria-label="Share as image">🖼</button></span>`;
 function linesHTML(w, acts){
   return `<ol>${w.lines.map((l,i)=>`<li>${both(l.en,l.ta)}${acts?lact(w.n,i):''}</li>`).join('')}</ol>`;
 }
@@ -610,7 +617,7 @@ function renderWeek(){
 
   const days = (S.log[w.n]||[]).length;
   app.innerHTML = header(`${W.week[0]} ${w.n} · ${W.week[1]} ${w.n}`, true) + `
-  <div class="tabs">${tabs.map(t=>`<button data-tab="${t}" class="${view.tab===t?'on':''}">${L(t,'<br>')}</button>`).join('')}</div>
+  <div class="tabs" role="tablist">${tabs.map(t=>`<button data-tab="${t}" role="tab" aria-selected="${view.tab===t}" class="${view.tab===t?'on':''}">${L(t,'<br>')}</button>`).join('')}</div>
   <div class="wrap">
     ${body}
     <div class="card row" style="justify-content:space-between">
@@ -635,7 +642,7 @@ function reflectBox(n){
 }
 function sizeTools(){
   return `<div class="tools">
-    <span class="pill">${['en','ta','both'].map(l=>`<button data-lang="${l}" class="${S.lang===l?'on':''}">${{en:'EN',ta:'தமிழ்',both:'EN+தமிழ்'}[l]}</button>`).join('')}</span>
+    <span class="pill" role="group" aria-label="${W.language[0]}">${['en','ta','both'].map(l=>`<button data-lang="${l}" class="${S.lang===l?'on':''}" aria-pressed="${S.lang===l}">${{en:'EN',ta:'தமிழ்',both:'EN+தமிழ்'}[l]}</button>`).join('')}</span>
     <span class="pill"><button data-fs="-2" aria-label="Smaller text">A−</button><button data-fs="2" aria-label="Bigger text">A+</button></span>
   </div>`;
 }
@@ -826,6 +833,12 @@ function importBackup(file){
   r.readAsText(file);
 }
 // ---------- sheets ----------
+let sheetOpener = null;
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  const top = $('.zoom') || $('.sheet') || $('.bloom');
+  if (top){ top.remove(); sheetOpener?.focus?.(); }
+});
 function openSheet(kind){
   const el = document.createElement('div'); el.className='sheet'; el.dataset.kind = kind;
   let inner = '';
@@ -860,9 +873,12 @@ function openSheet(kind){
       <div class="item" style="flex-wrap:wrap"><button class="btn ghost" data-ics>📅 ${L('addCal')}</button><span class="muted" style="font-size:13px">${L('remHint')}</span></div>
       <div class="item" style="flex-wrap:wrap"><span>💾 ${L('backup')}<br><small class="muted">${L('lastB')}: ${S.lastBackup || W.never[S.lang==='ta'?1:0]}</small></span><span class="row"><button class="btn ghost" data-export>${L('exportB')}</button><label class="btn ghost">${L('importB')}<input type="file" id="importFile" accept=".json,application/json" hidden></label></span></div>`;
   }
+  el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true');
   el.innerHTML = `<div class="panel">${inner}<div style="margin-top:16px"><button class="btn" data-close>${L('close')}</button></div></div>`;
   el.addEventListener('click', e => { if (e.target===el) el.remove(); });
+  sheetOpener = document.activeElement;
   document.body.appendChild(el);
+  el.querySelector('h3,label,[tabindex]')?.setAttribute('tabindex','-1'); el.querySelector('h3,label')?.focus();
 }
 
 // ---------- routing ----------
@@ -888,7 +904,7 @@ document.addEventListener('click', e => {
   if (d.fs){ S.fs=Math.min(34,Math.max(14,S.fs+ +d.fs)); save(); refreshSheet(); return render(); }
   if (d.go==='home'){ stopSpeech(); route='home'; return render(); }
   if (d.go==='fav'){ stopSpeech(); route='fav'; scrollTo(0,0); return render(); }
-  if (d.fav){ toggleFav(d.fav); const k=d.fav, [n,i]=k.split('-'); document.querySelectorAll(`[data-fav="${k}"]`).forEach(x=>{x.classList.toggle('on',isFav(n,i)); x.textContent=isFav(n,i)?'★':'☆';}); if (route==='fav'){ stopSpeech(); render(); } return; }
+  if (d.fav){ toggleFav(d.fav); const k=d.fav, [n,i]=k.split('-'); document.querySelectorAll(`[data-fav="${k}"]`).forEach(x=>{x.classList.toggle('on',isFav(n,i)); x.textContent=isFav(n,i)?'★':'☆'; x.setAttribute('aria-pressed', isFav(n,i));}); if (route==='fav'){ stopSpeech(); render(); } return; }
   if (d.card) return shareLine(d.card);
   if ('install' in d) return doInstall();
   if (d.introaudio) return playIntro(d.introaudio, b);
@@ -911,7 +927,7 @@ document.addEventListener('click', e => {
   if ('zoom' in d) return openZoom(b.src);
   if ('share' in d) return sharePoster();
   if (d.sheet) return openSheet(d.sheet);
-  if ('close' in d){ b.closest('.sheet').remove(); return; }
+  if ('close' in d){ b.closest('.sheet').remove(); sheetOpener?.focus?.(); return; }
   if ('intro' in d){ b.closest('.sheet').remove(); S.onboarded=false; ob=0; save(); return render(); }
 });
 document.addEventListener('change', e => {
@@ -962,7 +978,23 @@ async function sharePoster(){
   const a=document.createElement('a'); a.href=w.poster; a.download=`week-${w.n}.png`; a.click();
 }
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+// ---------- updates: new version downloads quietly, then a bar offers to switch ----------
+if ('serviceWorker' in navigator){
+  let wantReload = false;                                       // reload only after the person taps Refresh
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (wantReload){ wantReload = false; location.reload(); } });
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    const offer = () => { const sw = reg.waiting; if (!sw || !navigator.serviceWorker.controller || $('.updbar')) return;
+      const bar = document.createElement('div'); bar.className = 'updbar'; bar.setAttribute('role','status');
+      bar.innerHTML = `<span>✨ ${L('updReady')}</span><button>${L('updGo')}</button>`;
+      bar.querySelector('button').onclick = () => { wantReload = true; (reg.waiting || sw).postMessage('skipWaiting'); };
+      document.body.appendChild(bar); };
+    offer();
+    reg.addEventListener('updatefound', () => { const sw = reg.installing;
+      sw?.addEventListener('statechange', () => { if (sw.state === 'installed') offer(); }); });
+    navigator.serviceWorker.addEventListener('controllerchange', offer);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().then(offer).catch(()=>{}); });
+  }).catch(()=>{});
+}
 if ('speechSynthesis' in window) speechSynthesis.getVoices();
 render();
 if (S.remind.on) syncReminder();
