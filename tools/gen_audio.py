@@ -18,7 +18,7 @@ async def one(text, lang, path):
 async def main():
     for w in weeks:
         d = os.path.join(out, f"week-{w['n']:02d}"); os.makedirs(d, exist_ok=True)
-        jobs = [one(t["en"] if k=="en" else t["ta"], k, os.path.join(d, f"{k}-{i+1:02d}.mp3"))
+        jobs = [one(t.get("say", t)[k], k, os.path.join(d, f"{k}-{i+1:02d}.mp3"))
                 for i, t in enumerate(w["lines"]) for k in ("en","ta")]
         jobs.append(one(w["title"]["en"], "en", os.path.join(d, "en-00.mp3")))
         jobs.append(one(w["title"]["ta"], "ta", os.path.join(d, "ta-00.mp3")))
