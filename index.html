@@ -20,6 +20,15 @@
 [data-theme=dark]{--bg:#17121f;--card:#221a2e;--ink:#f1e9f7;--muted:#b3a5c4;--line:#3a2d4b;--brand:#c79be0;--brand2:#e3b8f0}
 [data-theme=sepia]{--bg:#f3e8d4;--card:#fbf3e4;--ink:#3b2e1d;--muted:#7a6650;--line:#e4d3b5}
 [data-theme=night]{--bg:#000;--card:#0a0a0a;--ink:#8a7a6a;--muted:#5a4e44;--line:#1a1a1a;--brand:#a0805f;--brand2:#a0805f;--gold:#6a5535}
+[data-theme=contrast]{--bg:#000;--card:#000;--ink:#fff;--muted:#f0f0f0;--line:#fff;--brand:#ffd400;--brand2:#ffd400;--gold:#ffd400}
+[data-theme=contrast] .btn,[data-theme=contrast] .pill button.on{color:#000}
+[data-theme=contrast] .hero{background:#000;border:2px solid #ffd400}
+[data-theme=contrast] .card{border-width:2px}
+.lact{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}
+.lact button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:4px 8px;font-size:15px;line-height:1}
+.lact button.on{color:var(--gold);border-color:var(--gold)}
+.favwk{font-size:13px;color:var(--muted);margin-top:10px}
+input[type=range]{width:160px;accent-color:var(--brand)}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--en);-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -164,9 +173,10 @@ const S = Object.assign({
   log:{},     // { "1": ["2026-12-20", ...] }  days practiced per week
   journal:{}, // { "2026-12-20": { w:1, text:"..." } }
   sleepMins:20,
-  remind:{on:false, am:'07:00', pm:'21:30'}   // daily reminder times
+  remind:{on:false, am:'07:00', pm:'21:30'},  // daily reminder times
+  fav:[]                                       // favourite lines: "week-lineIndex"
 }, JSON.parse(localStorage.getItem(KEY) || '{}'));
-S.journal = S.journal || {};
+S.journal = S.journal || {}; S.fav = S.fav || [];
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 const ymd = d => new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10);   // local date
 const today = () => ymd(new Date());
@@ -220,6 +230,11 @@ const W = {
   on:['On','ஆன்'], off:['Off','ஆஃப்'], addCal:['Add to my calendar','என் நாட்காட்டியில் சேர்'],
   remHint:['The calendar alarm is the most reliable. App notifications work when your phone allows them.','நாட்காட்டி அலாரமே மிக நம்பகமானது. ஃபோன் அனுமதித்தால் ஆப் அறிவிப்புகளும் வரும்.'],
   noNotif:['Notifications are blocked. Use the calendar alarm.','அறிவிப்புகள் தடுக்கப்பட்டுள்ளன. நாட்காட்டி அலாரத்தைப் பயன்படுத்துங்கள்.'],
+  contrast:['High contrast','உயர் மாறுபாடு'],
+  fav:['My affirmations','என் உறுதிமொழிகள்'], noFav:['Tap ☆ next to any line to keep it here.','எந்த வரிக்கும் அருகில் உள்ள ☆ ஐத் தொட்டு இங்கே சேமியுங்கள்.'],
+  playAll:['Play all','அனைத்தையும் ஒலி'], favAdded:['Added to My affirmations','என் உறுதிமொழிகளில் சேர்க்கப்பட்டது'],
+  install:['Install app','ஆப்பை நிறுவு'], iosInstall:['Tap Share, then “Add to Home Screen”','பகிர் → “Add to Home Screen” என்பதைத் தொடுங்கள்'],
+  introAudio:['Listen to the introduction','அறிமுகத்தைக் கேளுங்கள்'],
   remAm:['Your affirmation for today','இன்றைய உங்கள் உறுதிமொழி'], remPm:['Bedtime affirmation','தூங்கும் முன் உறுதிமொழி']
 };
 // label: shows English, Tamil, or both depending on chosen language
@@ -287,6 +302,7 @@ function renderOnboarding(){
       <div class="ta t">${s.ta.t}</div>
       <p class="en">${s.en.b}</p>
       <p class="ta">${s.ta.b}</p>
+      ${ob===0 ? `<div class="row" style="justify-content:center;margin-top:8px">${['en','ta'].map(l=>`<button class="btn ghost" data-introaudio="${l}">🔊 ${l==='en'?'English':'தமிழ்'}</button>`).join('')}</div>` : ''}
       ${s.setup ? `
         <label>Language · மொழி<br>
           <span class="pill" style="margin-top:6px">
@@ -328,6 +344,10 @@ function renderHome(){
       <div style="font-size:14px;opacity:.9">${days}/7 ${L('daysThisWeek')}${st?` &nbsp;·&nbsp; 🪷 ${st} ${L('streak')}`:''}</div>
       <div class="row">${w ? `<button class="btn" data-go="today">☀ ${L('today')}</button><button class="btn" data-week="${cw}">${L('open')} →</button>` : ''}</div>
     </div>
+    <div class="row" style="margin-bottom:14px">
+      <button class="btn ghost" data-go="fav">⭐ ${L('fav')} (${S.fav.length})</button>
+      ${installable() ? `<button class="btn ghost" data-install>📲 ${L('install')}</button>` : ''}
+    </div>
     <input id="q" class="search" type="search" placeholder="🔍 ${esc(W.search[S.lang==='ta'?1:0])}" autocomplete="off">
     <div id="results"></div>
     <h3 style="color:var(--brand)">${L('allWeeks')}</h3>
@@ -351,11 +371,11 @@ function renderToday(){
     const l = w.lines[li];
     body = `<div class="card focus">
         <div class="counter">🌅 ${L('lineToday')}</div>
-        ${both(l.en,l.ta)}
+        ${both(l.en,l.ta)}<div style="text-align:center;margin-top:10px">${lact(w.n,li)}</div>
       </div>
       <div class="card row" style="justify-content:center">${speakBtns}</div>`;
   } else {
-    body = `<div class="card aff">${linesHTML(w)}</div>
+    body = `<div class="card aff">${linesHTML(w,true)}</div>
       <p class="muted" style="text-align:center">${L('nightHint')}</p>
       <div class="card row" style="justify-content:center">${langs.map(l=>`<button class="btn" data-sleepgo="${l}">🌙 ${l==='en'?'English':'தமிழ்'} · ${S.sleepMins} ${W.minutes[l==='ta'?1:0]}</button>`).join('')}${speakBtns}</div>`;
   }
@@ -373,9 +393,88 @@ function renderToday(){
     <div class="row" style="justify-content:center">
       <button class="btn ghost" data-week="${cw}">${L('fullWeek')} →</button>
       <button class="btn ghost" data-go="home">${L('allWeeks')}</button>
+      <button class="btn ghost" data-go="fav">⭐ ${L('fav')}</button>
       <button class="btn ghost" data-mode="${m==='am'?'pm':'am'}">${m==='am'?'🌙 '+L('nightMode'):'🌅 '+L('morningMode')}</button>
     </div>
   </div>`;
+}
+
+// ---------- my affirmations (favourites) ----------
+const favItems = () => S.fav.map(k => { const [n,i] = k.split('-').map(Number); return {w:weekData(n), i}; }).filter(x => x.w && x.w.lines[x.i]);
+function renderFav(){
+  const items = favItems(), langs = S.lang==='both' ? ['en','ta'] : [S.lang];
+  let last = 0, list = '';
+  items.forEach(({w,i}) => {
+    if (w.n !== last){ list += `<div class="favwk">${W.week[0]} ${w.n} · ${S.lang==='ta'?w.title.ta:w.title.en}</div>`; last = w.n; }
+    list += `<li>${both(w.lines[i].en, w.lines[i].ta)}${lact(w.n,i)}</li>`;
+  });
+  app.innerHTML = header('⭐ ' + L('fav'), true) + `<div class="wrap">
+    ${sizeTools()}
+    ${items.length ? `<div class="card row" style="justify-content:center">${langs.map(l=>`<button class="btn" data-speak="${l}" data-favplay>▶ ${L('playAll')} · ${l==='en'?'English':'தமிழ்'}</button>`).join('')}</div>
+      <div class="card aff"><ol style="list-style:none;padding:0">${list}</ol></div>`
+      : `<div class="card"><p class="muted">${L('noFav')}</p></div>`}
+  </div>`;
+}
+function toggleFav(k){
+  const at = S.fav.indexOf(k);
+  if (at >= 0) S.fav.splice(at,1); else { S.fav.push(k); S.fav.sort((a,b)=>{ const [x1,y1]=a.split('-').map(Number),[x2,y2]=b.split('-').map(Number); return x1-x2||y1-y2; }); toast('⭐ '+L('favAdded')); }
+  save();
+}
+
+// ---------- share one line as a square image (1080 x 1080) ----------
+function wrapText(g, text, maxW){
+  const words = text.split(' '), out = []; let ln = '';
+  for (const wd of words){ const t = ln ? ln+' '+wd : wd; if (g.measureText(t).width > maxW && ln){ out.push(ln); ln = wd; } else ln = t; }
+  if (ln) out.push(ln); return out;
+}
+async function shareLine(k){
+  const [n,i] = k.split('-').map(Number), w = weekData(n), l = w.lines[i];
+  await Promise.race([wait(2000), Promise.all(['700 50px "Noto Serif"','600 44px "Noto Sans Tamil"'].map(f=>document.fonts.load(f).catch(()=>{})))]);
+  const S2 = 1080, cv = document.createElement('canvas'); cv.width = cv.height = S2; const g = cv.getContext('2d');
+  const gr = g.createLinearGradient(0,0,S2,S2); gr.addColorStop(0,'#4a1f6b'); gr.addColorStop(1,'#7a3a8f'); g.fillStyle = gr; g.fillRect(0,0,S2,S2);
+  g.strokeStyle = '#d9a441'; g.lineWidth = 6; g.strokeRect(40,40,S2-80,S2-80); g.lineWidth = 2; g.strokeRect(56,56,S2-112,S2-112);
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  const blocks = [];
+  if (S.lang !== 'ta') blocks.push({t:l.en, font:'"Noto Serif",Georgia,serif', w:'700', color:'#ffffff', lh:1.35});
+  if (S.lang !== 'en') blocks.push({t:l.ta, font:'"Noto Sans Tamil",sans-serif', w:'600', color:'#f6dca6', lh:1.6});
+  let size = blocks.length === 2 ? 50 : 62, lay;
+  for (;; size -= 2){                                   // shrink until it fits
+    lay = blocks.map(b => { g.font = `${b.w} ${b.t===l.ta?size*.9:size}px ${b.font}`; return {...b, px: b.t===l.ta?size*.9:size, lines: wrapText(g, b.t, 820)}; });
+    const h = lay.reduce((a,b)=>a + b.lines.length*b.px*b.lh, 0) + (lay.length-1)*40;
+    if (h < 640 || size < 26){ lay.h = h; break; }
+  }
+  let y = (S2 - lay.h)/2 + 10;
+  lay.forEach((b,bi) => { g.font = `${b.w} ${b.px}px ${b.font}`; g.fillStyle = b.color;
+    b.lines.forEach(t => { y += b.px*b.lh/2; g.fillText(t, S2/2, y); y += b.px*b.lh/2; }); if (bi < lay.length-1) y += 40; });
+  g.font = '64px serif'; g.fillText('🪷', S2/2, 150);
+  g.fillStyle = '#d9a441'; g.font = `600 28px "Noto Serif",serif`;
+  g.fillText(`${W.week[0]} ${w.n} · ${w.title.en}`, S2/2, S2-130);
+  g.font = `600 24px "Noto Sans Tamil",sans-serif`; g.fillText(`${W.week[1]} ${w.n} · ${w.title.ta}`, S2/2, S2-90);
+  const blob = await new Promise(r => cv.toBlob(r,'image/jpeg',.92));
+  const file = new File([blob], `affirmation-w${w.n}-${i+1}.jpg`, {type:'image/jpeg'});
+  if (navigator.canShare && navigator.canShare({files:[file]})) { try { return await navigator.share({files:[file]}); } catch(_){ return; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
+}
+
+// ---------- install ----------
+let installEvt = null;
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
+const installable = () => !standalone() && (installEvt || isIOS());
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (route==='home') render(); });
+addEventListener('appinstalled', () => { installEvt = null; render(); });
+async function doInstall(){
+  if (installEvt){ installEvt.prompt(); await installEvt.userChoice; installEvt = null; return render(); }
+  toast('📲 ' + L('iosInstall'));
+}
+
+// ---------- intro audio ----------
+async function playIntro(lang, btn){
+  const again = speakLang === 'intro-'+lang; stopSpeech(); if (again) return;
+  playing = true; speakLang = 'intro-'+lang; btn.innerHTML = '⏹ ' + L('stop');
+  ctx().resume(); startDrone(); bowl(); await wait(2500);
+  try { if (playing) await playFile(`audio/intro/${lang}.mp3`); } catch(_){}
+  if (speakLang === 'intro-'+lang){ bowl(); await wait(3000); stopSpeech(); }
 }
 
 // ---------- daily reminder ----------
@@ -424,8 +523,10 @@ function downloadICS(){
 
 // ---------- week ----------
 let view = { week:1, tab:'poster', line:0, step:0 };
-function linesHTML(w){
-  return `<ol>${w.lines.map(l=>`<li>${both(l.en,l.ta)}</li>`).join('')}</ol>`;
+const isFav = (n,i) => S.fav.includes(n+'-'+i);
+const lact = (n,i) => `<span class="lact"><button data-fav="${n}-${i}" class="${isFav(n,i)?'on':''}" aria-label="Favourite">${isFav(n,i)?'★':'☆'}</button><button data-card="${n}-${i}" aria-label="Share as image">🖼</button></span>`;
+function linesHTML(w, acts){
+  return `<ol>${w.lines.map((l,i)=>`<li>${both(l.en,l.ta)}${acts?lact(w.n,i):''}</li>`).join('')}</ol>`;
 }
 function renderWeek(){
   const w = weekData(view.week);
@@ -443,7 +544,7 @@ function renderWeek(){
       <div class="card aff">
         ${S.lang!=='ta'?`<div class="title-en en">${w.title.en}</div>`:''}
         ${S.lang!=='en'?`<div class="title-ta ta">${w.title.ta}</div>`:''}
-        <div style="height:8px"></div>${linesHTML(w)}
+        <div style="height:8px"></div>${linesHTML(w,true)}
       </div>`;
   }
   if (view.tab==='focus'){
@@ -451,7 +552,7 @@ function renderWeek(){
     body = `${sizeTools()}
       <div class="card focus">
         <div class="counter">${W.line[0]} / ${W.line[1]} ${view.line+1} / ${w.lines.length}</div>
-        ${both(l.en,l.ta)}
+        ${both(l.en,l.ta)}<div style="text-align:center;margin-top:10px">${lact(w.n,view.line)}</div>
         <div class="focus-nav">
           <button class="btn ghost" data-line="-1" ${view.line?'':'disabled'}>← ${L('prev')}</button>
           <button class="btn" data-line="1">${view.line===w.lines.length-1?'↺':L('next')+' →'}</button>
@@ -548,23 +649,23 @@ function stopSpeech(){
   playing=false; if (player){ player.pause(); player=null; }
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   stopDrone(); highlight(-1); speakLang=null;
-  document.querySelectorAll('[data-speak]').forEach(b=>b.innerHTML='🔊 '+(b.dataset.speak==='en'?'English':'தமிழ்'));
+  document.querySelectorAll('[data-speak]').forEach(b=>b.innerHTML=('favplay' in b.dataset?'▶ '+L('playAll')+' · ':'🔊 ')+(b.dataset.speak==='en'?'English':'தமிழ்'));
+  document.querySelectorAll('[data-introaudio]').forEach(b=>b.innerHTML='🔊 '+(b.dataset.introaudio==='en'?'English':'தமிழ்'));
 }
 async function speak(lang, btn){
   if (playing){ const same = speakLang===lang; stopSpeech(); if (same) return; }
   playing = true; speakLang = lang; btn.innerHTML='⏹ '+L('stop');
-  const w = weekData(view.week), dir = `audio/week-${String(w.n).padStart(2,'0')}`;
-  const idx = view.tab==='focus' ? [view.line] : w.lines.map((_,i)=>i);
-  const langs = [lang];
+  let items;
+  if (route==='fav') items = favItems();
+  else { const w = weekData(view.week); items = (view.tab==='focus' ? [view.line] : w.lines.map((_,i)=>i)).map(i=>({w,i})); }
   ctx().resume(); startDrone(); bowl(); await wait(3500);
-  for (const i of idx){
-    if (!playing) return; highlight(i);
-    for (const lang of langs){
-      if (!playing) return;
-      const file = `${dir}/${lang}-${String(i+1).padStart(2,'0')}.mp3`;
-      try { await playFile(file); } catch(_) { await sayBrowser(w.lines[i][lang], lang==='en'?'en-IN':'ta-IN'); }
-      await wait(2200);   // a breath between lines
-    }
+  for (let k=0; k<items.length; k++){
+    const {w,i} = items[k];
+    if (!playing) return; highlight(route==='fav' || view.tab!=='focus' ? k : i);
+    const file = `audio/week-${String(w.n).padStart(2,'0')}/${lang}-${String(i+1).padStart(2,'0')}.mp3`;
+    try { await playFile(file); } catch(_) { await sayBrowser(w.lines[i][lang], lang==='en'?'en-IN':'ta-IN'); }
+    if (!playing) return;
+    await wait(2200);   // a breath between lines
   }
   if (!playing) return;
   bowl(); await wait(4000); stopSpeech();
@@ -657,7 +758,8 @@ function openSheet(kind){
   const el = document.createElement('div'); el.className='sheet';
   let inner = '';
   if (kind==='howto'){
-    inner = `<h3>${L('howto')}</h3><div class="howto"><ul>${D.howto.map(h=>`<li><span class="i">${h.i}</span><div>${both(h.en,h.ta)}</div></li>`).join('')}</ul></div>
+    inner = `<h3>${L('howto')}</h3>
+      <div class="item" style="flex-wrap:wrap"><span>🎧 ${L('introAudio')}</span><span class="row">${['en','ta'].map(l=>`<button class="btn ghost" data-introaudio="${l}">🔊 ${l==='en'?'English':'தமிழ்'}</button>`).join('')}</span></div><div class="howto"><ul>${D.howto.map(h=>`<li><span class="i">${h.i}</span><div>${both(h.en,h.ta)}</div></li>`).join('')}</ul></div>
       <div class="row" style="margin-top:14px"><button class="btn ghost" data-intro>${L('intro')}</button></div>`;
   } else if (kind==='journal'){
     const days = Object.keys(S.journal).sort().reverse();
@@ -672,8 +774,9 @@ function openSheet(kind){
   } else {
     inner = `<h3>${L('settings')}</h3>
       <div class="item"><span>${L('language')}</span><span class="pill">${['en','ta','both'].map(l=>`<button data-lang="${l}" class="${S.lang===l?'on':''}">${{en:'EN',ta:'தமிழ்',both:'Both'}[l]}</button>`).join('')}</span></div>
-      <div class="item"><span>${L('theme')}</span><span class="pill">${['light','sepia','dark','night'].map(t=>`<button data-th="${t}" class="${S.theme===t?'on':''}">${W[t][S.lang==='ta'?1:0]}</button>`).join('')}</span></div>
-      <div class="item"><span>${L('textSize')} (${S.fs})</span><span class="pill"><button data-fs="-2">A−</button><button data-fs="2">A+</button></span></div>
+      <div class="item" style="flex-wrap:wrap"><span>${L('theme')}</span><span class="pill" style="flex-wrap:wrap;border-radius:14px">${['light','sepia','dark','night','contrast'].map(t=>`<button data-th="${t}" class="${S.theme===t?'on':''}">${W[t][S.lang==='ta'?1:0]}</button>`).join('')}</span></div>
+      <div class="item"><span>${L('textSize')} (<b id="fsVal">${S.fs}</b>)</span><span class="row"><span style="font-size:14px">A</span><input type="range" id="fsRange" min="14" max="34" step="1" value="${S.fs}" aria-label="Text size"><span style="font-size:24px">A</span></span></div>
+      ${installable() ? `<div class="item"><span>📲 ${L('install')}</span><button class="btn ghost" data-install>${L('install')}</button></div>` : ''}
       <div class="item"><span>${L('startDate')}</span><input type="date" id="setStart" value="${S.start}"></div>
       <div class="item" style="flex-wrap:wrap"><span>🔔 ${L('remind')}</span><span class="pill"><button data-rem="1" class="${S.remind.on?'on':''}">${W.on[S.lang==='ta'?1:0]}</button><button data-rem="0" class="${S.remind.on?'':'on'}">${W.off[S.lang==='ta'?1:0]}</button></span></div>
       <div class="item" style="flex-wrap:wrap"><span>🌅 ${L('morning')} <input type="time" id="remAm" value="${S.remind.am}"></span><span>🌙 ${L('night2')} <input type="time" id="remPm" value="${S.remind.pm}"></span></div>
@@ -692,7 +795,7 @@ let route = 'today';
 function render(){
   applyLook();
   if (!S.onboarded){ renderOnboarding(); return; }
-  route==='home' ? renderHome() : route==='today' ? renderToday() : renderWeek();
+  route==='home' ? renderHome() : route==='today' ? renderToday() : route==='fav' ? renderFav() : renderWeek();
 }
 
 // ---------- one click handler for everything ----------
@@ -707,6 +810,11 @@ document.addEventListener('click', e => {
   if (d.th){ S.theme=d.th; save(); refreshSheet(); return render(); }
   if (d.fs){ S.fs=Math.min(34,Math.max(14,S.fs+ +d.fs)); save(); refreshSheet(); return render(); }
   if (d.go==='home'){ stopSpeech(); route='home'; return render(); }
+  if (d.go==='fav'){ stopSpeech(); route='fav'; scrollTo(0,0); return render(); }
+  if (d.fav){ toggleFav(d.fav); const k=d.fav, [n,i]=k.split('-'); document.querySelectorAll(`[data-fav="${k}"]`).forEach(x=>{x.classList.toggle('on',isFav(n,i)); x.textContent=isFav(n,i)?'★':'☆';}); if (route==='fav'){ stopSpeech(); render(); } return; }
+  if (d.card) return shareLine(d.card);
+  if ('install' in d) return doInstall();
+  if (d.introaudio) return playIntro(d.introaudio, b);
   if (d.go==='today'){ stopSpeech(); mode=null; route='today'; scrollTo(0,0); return render(); }
   if (d.mode){ stopSpeech(); mode=d.mode; return render(); }
   if (d.rem) return setReminder(d.rem==='1');
@@ -731,6 +839,7 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => {
   if (e.target.id==='importFile' && e.target.files[0]) return importBackup(e.target.files[0]);
   if ((e.target.id==='remAm' || e.target.id==='remPm') && e.target.value){ S.remind[e.target.id==='remAm'?'am':'pm']=e.target.value; save(); syncReminder(); toast(L('saved')); return; }
+  if (e.target.id==='fsRange'){ render(); return; }
   if (e.target.id==='setStart' && e.target.value){ S.start=e.target.value; save(); render(); toast(L('saved')); }
 });
 let jTimer;
@@ -741,6 +850,7 @@ document.addEventListener('input', e => {
       return `<button class="result ${has?'':'lock'}" ${has?`data-week="${n}"`:''}><b>${n}</b><span>${both(t[0],t[1])}</span>${has?'':'<span style="margin-left:auto">🔒</span>'}</button>`; }).join('')
       : `<p class="muted">${L('noMatch')}</p>`;
   }
+  if (e.target.id==='fsRange'){ S.fs=+e.target.value; save(); applyLook(); $('#fsVal').textContent=S.fs; return; }
   if (e.target.id==='jtext'){
     clearTimeout(jTimer); const v=e.target.value;
     jTimer=setTimeout(()=>{ if (v.trim()) S.journal[today()]={w:view.week,text:v}; else delete S.journal[today()]; save(); }, 500);
