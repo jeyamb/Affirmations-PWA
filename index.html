@@ -27,6 +27,7 @@
 .lact{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}
 .lact button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:4px 8px;font-size:15px;line-height:1}
 .lact button.on{color:var(--gold);border-color:var(--gold)}
+.note{margin:10px 0}
 .favwk{font-size:13px;color:var(--muted);margin-top:10px}
 input[type=range]{width:160px;accent-color:var(--brand)}
 *{box-sizing:border-box}
@@ -84,8 +85,8 @@ header.bar h1{flex:1;min-width:0;margin:0;font-size:15px;line-height:1.3;color:v
 .tile.cur{outline:2px solid var(--gold)}
 
 /* week */
-.tabs{display:flex;gap:6px;padding:10px 14px;background:var(--bg);position:sticky;top:67px;z-index:4;border-bottom:1px solid var(--line)}
-.tabs button{flex:1;min-width:0;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 4px;font-size:14px}
+.tabs{display:flex;gap:4px;padding:10px 8px;background:var(--bg);position:sticky;top:67px;z-index:4;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;min-width:0;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:9px 1px;font-size:12px;line-height:1.35}
 .tabs button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
 [data-theme=night] .tabs button.on{color:#000}
 .poster{width:100%;border-radius:16px;display:block;box-shadow:0 6px 24px rgba(74,31,107,.18)}
@@ -159,6 +160,7 @@ header.bar h1{flex:1;min-width:0;margin:0;font-size:15px;line-height:1.3;color:v
 <script src="weeks_02_20.js"></script>
 <script src="weeks_21_32.js"></script>
 <script src="weeks_33_52.js"></script>
+<script src="commentary.js"></script>
 <script>
 (() => {
 const D = window.APP_DATA;
@@ -234,6 +236,9 @@ const W = {
   fav:['My affirmations','என் உறுதிமொழிகள்'], noFav:['Tap ☆ next to any line to keep it here.','எந்த வரிக்கும் அருகில் உள்ள ☆ ஐத் தொட்டு இங்கே சேமியுங்கள்.'],
   playAll:['Play all','அனைத்தையும் ஒலி'], favAdded:['Added to My affirmations','என் உறுதிமொழிகளில் சேர்க்கப்பட்டது'],
   install:['Install app','ஆப்பை நிறுவு'], iosInstall:['Tap Share, then “Add to Home Screen”','பகிர் → “Add to Home Screen” என்பதைத் தொடுங்கள்'],
+  notes:['Meaning','விளக்கம்'],
+  srcBook:['A summary in our own words of this week’s commentary in Joseph Murphy’s book.','ஜோசப் மர்ஃபியின் நூலில் இந்த வாரத்திற்கான விளக்கத்தின், எங்கள் சொந்த வார்த்தைகளிலான சுருக்கம்.'],
+  srcOwn:['This poster’s theme differs from the book, so this note is written in the spirit of its teachings.','இந்த போஸ்டரின் கருப்பொருள் நூலிலிருந்து வேறுபடுவதால், இந்தக் குறிப்பு அதன் போதனைகளின் உணர்வில் எழுதப்பட்டது.'],
   introAudio:['Listen to the introduction','அறிமுகத்தைக் கேளுங்கள்'],
   remAm:['Your affirmation for today','இன்றைய உங்கள் உறுதிமொழி'], remPm:['Bedtime affirmation','தூங்கும் முன் உறுதிமொழி']
 };
@@ -530,7 +535,7 @@ function linesHTML(w, acts){
 }
 function renderWeek(){
   const w = weekData(view.week);
-  const tabs = ['poster','read','focus','practice'];
+  const tabs = ['poster','read','notes','focus','practice'];
   const doneToday = (S.log[w.n]||[]).includes(today());
   let body = '';
 
@@ -546,6 +551,16 @@ function renderWeek(){
         ${S.lang!=='en'?`<div class="title-ta ta">${w.title.ta}</div>`:''}
         <div style="height:8px"></div>${linesHTML(w,true)}
       </div>`;
+  }
+  if (view.tab==='notes'){
+    const c = (D.commentary||{})[w.n];
+    body = c ? `${sizeTools()}
+      <div class="card aff">
+        ${S.lang!=='ta'?`<div class="title-en en">${w.title.en}</div>`:''}
+        ${S.lang!=='en'?`<div class="title-ta ta">${w.title.ta}</div>`:''}
+        <div style="height:8px"></div>${both(c.en,c.ta,'note')}
+        <p class="muted" style="font-size:13px;margin-top:14px">📖 ${L(c.src==='own'?'srcOwn':'srcBook')}</p>
+      </div>` : '';
   }
   if (view.tab==='focus'){
     const l = w.lines[view.line];
@@ -656,6 +671,13 @@ async function speak(lang, btn){
   if (playing){ const same = speakLang===lang; stopSpeech(); if (same) return; }
   playing = true; speakLang = lang; btn.innerHTML='⏹ '+L('stop');
   let items;
+  if (route==='week' && view.tab==='notes'){                 // commentary: one recording per language
+    const w = weekData(view.week), c = (D.commentary||{})[w.n];
+    ctx().resume(); startDrone(); bowl(); await wait(3000);
+    if (playing){ try { await playFile(`audio/week-${String(w.n).padStart(2,'0')}/${lang}-c.mp3`); } catch(_){ if (c) await sayBrowser(c[lang], lang==='en'?'en-IN':'ta-IN'); } }
+    if (playing && speakLang===lang){ bowl(); await wait(3500); stopSpeech(); }
+    return;
+  }
   if (route==='fav') items = favItems();
   else { const w = weekData(view.week); items = (view.tab==='focus' ? [view.line] : w.lines.map((_,i)=>i)).map(i=>({w,i})); }
   ctx().resume(); startDrone(); bowl(); await wait(3500);
