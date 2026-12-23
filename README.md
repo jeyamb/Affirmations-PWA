@@ -5,7 +5,7 @@ Poster, Read, One-line and Practice views, calm recorded voice with drone and si
 sleep timer, private journal, wallpaper export, topic search, streaks and local backup.
 Everything is saved on the device only.
 
-**Status:** Weeks 1–32 are complete. Weeks 33–52 are being added.
+**Status:** All 52 weeks are complete.
 
 ## Credit
 The affirmations come from *52 Weekly Affirmations and Other Practical Techniques to Unleash the
