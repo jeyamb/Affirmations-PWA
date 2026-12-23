@@ -230,7 +230,7 @@ const W = {
   // reminder
   remind:['Daily reminder','தினசரி நினைவூட்டல்'], morning:['Morning','காலை'], night2:['Night','இரவு'],
   on:['On','ஆன்'], off:['Off','ஆஃப்'], addCal:['Add to my calendar','என் நாட்காட்டியில் சேர்'],
-  remHint:['The calendar alarm is the most reliable. App notifications work when your phone allows them.','நாட்காட்டி அலாரமே மிக நம்பகமானது. ஃபோன் அனுமதித்தால் ஆப் அறிவிப்புகளும் வரும்.'],
+  remHint:['The calendar alarm is the most reliable. App notifications work when your phone allows them. If you change the times, delete the old calendar reminder first.','நாட்காட்டி அலாரமே மிக நம்பகமானது. ஃபோன் அனுமதித்தால் ஆப் அறிவிப்புகளும் வரும். நேரத்தை மாற்றினால், முதலில் பழைய நாட்காட்டி நினைவூட்டலை நீக்குங்கள்.'],
   noNotif:['Notifications are blocked. Use the calendar alarm.','அறிவிப்புகள் தடுக்கப்பட்டுள்ளன. நாட்காட்டி அலாரத்தைப் பயன்படுத்துங்கள்.'],
   contrast:['High contrast','உயர் மாறுபாடு'],
   fav:['My affirmations','என் உறுதிமொழிகள்'], noFav:['Tap ☆ next to any line to keep it here.','எந்த வரிக்கும் அருகில் உள்ள ☆ ஐத் தொட்டு இங்கே சேமியுங்கள்.'],
@@ -523,7 +523,7 @@ function downloadICS(){
       `SUMMARY:🪷 ${title}`,`DESCRIPTION:${url}?go=${k}`,`URL:${url}?go=${k}`,
       'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${title}`,'TRIGGER:PT0M','END:VALARM','END:VEVENT'].join('\r\n'); };
   const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Affirmations52//EN', ev('am', W.remAm.join(' · ')), ev('pm', W.remPm.join(' · ')), 'END:VCALENDAR'].join('\r\n');
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics],{type:'text/calendar'})); a.download = 'affirmation-reminders.ics'; a.click();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics],{type:'text/calendar;charset=utf-8'})); a.download = 'affirmation-reminders.ics'; a.click();
 }
 
 // ---------- week ----------
@@ -777,7 +777,7 @@ function importBackup(file){
 }
 // ---------- sheets ----------
 function openSheet(kind){
-  const el = document.createElement('div'); el.className='sheet';
+  const el = document.createElement('div'); el.className='sheet'; el.dataset.kind = kind;
   let inner = '';
   if (kind==='howto'){
     inner = `<h3>${L('howto')}</h3>
@@ -878,7 +878,7 @@ document.addEventListener('input', e => {
     jTimer=setTimeout(()=>{ if (v.trim()) S.journal[today()]={w:view.week,text:v}; else delete S.journal[today()]; save(); }, 500);
   }
 });
-function refreshSheet(){ const s=$('.sheet'); if (s){ const kind = s.querySelector('#setStart')?'settings':'howto'; s.remove(); openSheet(kind);} }
+function refreshSheet(){ const s=$('.sheet'); if (s){ const kind = s.dataset.kind || 'settings'; s.remove(); openSheet(kind);} }
 function markDone(){
   const k = view.week; S.log[k] = S.log[k]||[];
   if (!S.log[k].includes(today())){ S.log[k].push(today()); if (S.log[k].length===7) setTimeout(showBloom, 300); }
