@@ -5,7 +5,7 @@ Poster, Read, One-line and Practice views, calm recorded voice with drone and si
 sleep timer, private journal, wallpaper export, topic search, streaks and local backup.
 Everything is saved on the device only.
 
-**Status:** Week 1 is complete. Weeks 2–52 are being added.
+**Status:** Weeks 1–20 are complete. Weeks 21–52 are being added.
 
 ## Credit
 The affirmations come from *52 Weekly Affirmations and Other Practical Techniques to Unleash the
@@ -19,5 +19,5 @@ This practice supports well-being; it is not medical treatment.
     python -m http.server 8000      # then open http://localhost:8000
 
 ## Add a week
-Add the week to `data.js`, drop the poster in `posters/`, generate audio with `tools/README.txt`,
+Add the week to `data.js` (or a weeks file like `weeks_02_20.js`), drop the poster in `posters/`, generate audio with `tools/README.txt`,
 then bump `VERSION` in `sw.js`.

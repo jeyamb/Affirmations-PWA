@@ -92,7 +92,7 @@ window.APP_DATA = {
   ],
 
   weeks: [
-    { n: 1, poster: "posters/week-01.png",
+    { n: 1, poster: "posters/week-01.webp",
       title: { en: "Cleanse Your Mind", ta: "உங்கள் மனதை சுத்தப்படுத்துங்கள்" },
       lines: [
         { en: "Divine love fills my soul.", ta: "தெய்வீக அன்பு என் ஆன்மாவை நிரப்புகிறது." },
