@@ -178,7 +178,7 @@ const S = Object.assign({
   fav:[],                                      // favourite lines: "week-lineIndex"
   lastBackup:null, backupNag:null              // dates: last export, last reminder shown
 }, JSON.parse(localStorage.getItem(KEY) || '{}'));
-S.journal = S.journal || {}; S.fav = S.fav || [];
+S.journal = S.journal || {}; S.fav = S.fav || []; S.reflect = S.reflect || {};   // reflect: { "3": {d:"2026-12-20", text:"..."} }
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 const ymd = d => new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10);   // local date
 const today = () => ymd(new Date());
@@ -237,6 +237,10 @@ const W = {
   playAll:['Play all','அனைத்தையும் ஒலி'], favAdded:['Added to My affirmations','என் உறுதிமொழிகளில் சேர்க்கப்பட்டது'],
   backupDue:['Keep your journal safe: save a backup to your phone.','உங்கள் நாட்குறிப்பைப் பாதுகாக்க: ஃபோனில் ஒரு காப்பைச் சேமியுங்கள்.'],
   later:['Later','பிறகு'], lastB:['Last backup','கடைசி காப்பு'], never:['never','இல்லை'],
+  reflectT:['Week reflection','வாரச் சிந்தனை'], reflectGo:['Reflect on this week','இந்த வாரத்தைச் சிந்தியுங்கள்'],
+  reflectQ:['What shifted for you this week?','இந்த வாரம் உங்களுக்குள் என்ன மாறியது?'],
+  reflectHint:['A line or two is enough. Saved on this phone only.','ஓரிரு வரிகள் போதும். இந்த ஃபோனில் மட்டுமே சேமிக்கப்படும்.'],
+  reflections:['Week reflections','வாரச் சிந்தனைகள்'], dailyNotes:['Daily notes','தினசரி குறிப்புகள்'],
   install:['Install app','ஆப்பை நிறுவு'], iosInstall:['Tap Share, then “Add to Home Screen”','பகிர் → “Add to Home Screen” என்பதைத் தொடுங்கள்'],
   notes:['Meaning','விளக்கம்'],
   srcBook:['A summary in our own words of this week’s commentary in Joseph Murphy’s book.','ஜோசப் மர்ஃபியின் நூலில் இந்த வாரத்திற்கான விளக்கத்தின், எங்கள் சொந்த வார்த்தைகளிலான சுருக்கம்.'],
@@ -482,6 +486,7 @@ async function doInstall(){
 async function playIntro(lang, btn){
   const again = speakLang === 'intro-'+lang; stopSpeech(); if (again) return;
   playing = true; speakLang = 'intro-'+lang; btn.innerHTML = '⏹ ' + L('stop');
+  setMedia(W.introAudio[lang==='ta'?1:0], 0);
   ctx().resume(); startDrone(); bowl(); await wait(2500);
   try { if (playing) await playFile(`audio/intro/${lang}.mp3`); } catch(_){}
   if (speakLang === 'intro-'+lang){ bowl(); await wait(3000); stopSpeech(); }
@@ -618,8 +623,15 @@ function renderWeek(){
       <textarea id="jtext" class="jtext" rows="3">${esc((S.journal[today()]||{}).text||'')}</textarea>
       <div class="muted" style="font-size:13px">🔒 ${L('journalHint')}</div>
     </div>
+    ${days >= 7 ? `<div class="card">${reflectBox(w.n)}</div>` : ''}
     <p class="muted" style="text-align:center;font-size:14px">${days}/7 ${L('daysThisWeek')}</p>
   </div>`;
+}
+function reflectBox(n){
+  return `<label for="rtext" style="font-weight:700;color:var(--brand)">🪷 ${L('reflectT')} — ${W.week[S.lang==='ta'?1:0]} ${n}</label>
+    <p style="margin:6px 0">${both(W.reflectQ[0], W.reflectQ[1])}</p>
+    <textarea id="rtext" data-w="${n}" class="jtext" rows="4">${esc((S.reflect[n]||{}).text||'')}</textarea>
+    <div class="muted" style="font-size:13px">🔒 ${L('reflectHint')}</div>`;
 }
 function sizeTools(){
   return `<div class="tools">
@@ -653,9 +665,30 @@ function stopDrone(){
   d.out.gain.cancelScheduledValues(c.currentTime); d.out.gain.setValueAtTime(d.out.gain.value,c.currentTime);
   d.out.gain.linearRampToValueAtTime(0,c.currentTime+2.5); setTimeout(()=>d.oscs.forEach(o=>o.stop()),2700);
 }
-const wait = ms => new Promise(r => setTimeout(r, ms));
+let paused = false, skipLine = null;
+const wait = async ms => {                 // pauses count as no time passing
+  let left = ms;
+  while (left > 0){ await new Promise(r => setTimeout(r, Math.min(200, left))); if (!paused) left -= 200; }
+};
 function playFile(src, vol=1){
-  return new Promise((ok, bad) => { player = new Audio(src); player.volume = vol; player.onended = ok; player.onerror = bad; player.play().catch(bad); });
+  return new Promise((ok, bad) => { skipLine = ok; player = new Audio(src); player.volume = vol; player.onended = ok; player.onerror = bad; player.play().catch(bad); });
+}
+// ---------- lock-screen / notification-shade controls (Media Session) ----------
+const MS = 'mediaSession' in navigator ? navigator.mediaSession : null;
+function setMedia(title, n){
+  if (!MS) return;
+  const w = weekData(n);
+  MS.metadata = new MediaMetadata({ title, artist:'52 Weekly Affirmations · 52 வார உறுதிமொழிகள்', album: W.week[0]+' '+n,
+    artwork:[ ...(w ? [{src:w.poster, sizes:'1080x1440', type:'image/webp'}] : []), {src:'icons/icon-512.png', sizes:'512x512', type:'image/png'} ] });
+  MS.playbackState = 'playing';
+}
+function pauseAudio(){ if (!(playing || sleeping) || paused) return; paused = true; player?.pause(); AC?.suspend(); if ('speechSynthesis' in window) speechSynthesis.pause(); if (MS) MS.playbackState='paused'; }
+function resumeAudio(){ if (!paused) return; paused = false; player?.play().catch(()=>{}); AC?.resume(); if ('speechSynthesis' in window) speechSynthesis.resume(); if (MS) MS.playbackState='playing'; }
+if (MS){
+  const on = (a, f) => { try { MS.setActionHandler(a, f); } catch(_){} };
+  on('play', resumeAudio); on('pause', pauseAudio);
+  on('stop', () => { sleeping ? stopSleep() : stopSpeech(); });
+  on('nexttrack', () => { if (paused) resumeAudio(); player?.pause(); skipLine?.(); });
 }
 function sayBrowser(text, lang){        // fallback only
   return new Promise(ok => { if (!('speechSynthesis' in window)) return ok();
@@ -666,7 +699,8 @@ function highlight(i){
   const li=document.querySelectorAll('.aff li')[i]; if (li) li.scrollIntoView({behavior:'smooth',block:'center'});
 }
 function stopSpeech(){
-  playing=false; if (player){ player.pause(); player=null; }
+  playing=false; if (paused){ paused=false; AC?.resume(); } if (MS) MS.playbackState='none';
+  if (player){ player.pause(); player=null; }
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   stopDrone(); highlight(-1); speakLang=null;
   document.querySelectorAll('[data-speak]').forEach(b=>b.innerHTML=('favplay' in b.dataset?'▶ '+L('playAll')+' · ':'🔊 ')+(b.dataset.speak==='en'?'English':'தமிழ்'));
@@ -675,6 +709,8 @@ function stopSpeech(){
 async function speak(lang, btn){
   if (playing){ const same = speakLang===lang; stopSpeech(); if (same) return; }
   playing = true; speakLang = lang; btn.innerHTML='⏹ '+L('stop');
+  { const w = weekData(view.week), t = route==='fav' ? '⭐ '+W.fav[lang==='ta'?1:0] : w.title[lang] + (route==='week' && view.tab==='notes' ? ' · '+W.notes[lang==='ta'?1:0] : '');
+    setMedia(t, route==='fav' ? 0 : w.n); }
   let items;
   if (route==='week' && view.tab==='notes'){                 // commentary: one recording per language
     const w = weekData(view.week), c = (D.commentary||{})[w.n];
@@ -701,7 +737,8 @@ async function speak(lang, btn){
 let sleeping = false, sleepTick = null;
 async function startSleep(lang, mins){
   stopSpeech(); sleeping = true;
-  const w = weekData(view.week), dir = `audio/week-${String(w.n).padStart(2,'0')}`;
+  const w = weekData(view.week); setMedia('🌙 ' + w.title[lang], w.n);
+  const dir = `audio/week-${String(w.n).padStart(2,'0')}`;
   const end = Date.now() + mins*60000, FADE = Math.min(3, mins/2)*60000;
   const box = document.createElement('div'); box.className='sleepbox';
   box.innerHTML = `<div style="font-size:40px">🌙</div><div class="time"></div><div class="ln ${lang}"></div>
@@ -727,7 +764,7 @@ async function startSleep(lang, mins){
   stopSleep();
 }
 function stopSleep(){
-  sleeping = false; clearInterval(sleepTick);
+  sleeping = false; clearInterval(sleepTick); if (paused){ paused=false; AC?.resume(); } if (MS) MS.playbackState='none';
   if (player){ player.pause(); player=null; }
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   stopDrone(); $('.sleepbox')?.remove();
@@ -758,14 +795,15 @@ function showBloom(){
   b.innerHTML=`<div class="lotus">${petals}<span class="c"></span></div>
     <h2 class="en">${W.bloomT[0]}</h2><div class="ta" style="font-size:22px;font-weight:700">${W.bloomT[1]}</div>
     ${S.lang!=='ta'?`<p class="en">${W.bloomB[0]}</p>`:''}${S.lang!=='en'?`<p class="ta">${W.bloomB[1]}</p>`:''}
-    <p>🪷 ${streak()} ${L('streak')}</p>`;
-  b.onclick=()=>b.remove(); document.body.appendChild(b); setTimeout(()=>b.remove(),6000);
+    <p>🪷 ${streak()} ${L('streak')}</p>
+    <button class="btn" data-sheet="reflect" style="margin-top:8px">✍ ${L('reflectGo')}</button>`;
+  b.onclick=()=>b.remove(); document.body.appendChild(b); setTimeout(()=>b.remove(),9000);
 }
 
 // ---------- backup & restore ----------
 // remind once a month, only when there is something worth saving
 function backupDue(){
-  const has = Object.keys(S.journal).length || Object.keys(S.log).length || S.fav.length;
+  const has = Object.keys(S.journal).length || Object.keys(S.reflect).length || Object.keys(S.log).length || S.fav.length;
   const days = d => d ? (new Date(today()) - new Date(d)) / 86400000 : Infinity;
   return has && days(S.lastBackup) >= 30 && days(S.backupNag) >= 7 && days(S.start) >= 14;
 }
@@ -782,7 +820,7 @@ function importBackup(file){
       const j = JSON.parse(r.result);
       if (j.app!=='affirm52' || !j.data || typeof j.data.log!=='object') throw 0;
       if (!confirm(W.restoreQ[0]+'\n'+W.restoreQ[1])) return;
-      Object.assign(S, j.data); S.journal = S.journal||{}; save(); $('.sheet')?.remove(); render(); toast(L('restored'));
+      Object.assign(S, j.data); S.journal = S.journal||{}; S.reflect = S.reflect||{}; S.fav = S.fav||[]; save(); $('.sheet')?.remove(); render(); toast(L('restored'));
     }catch(_){ toast(L('badFile')); }
   };
   r.readAsText(file);
@@ -795,9 +833,14 @@ function openSheet(kind){
     inner = `<h3>${L('howto')}</h3>
       <div class="item" style="flex-wrap:wrap"><span>🎧 ${L('introAudio')}</span><span class="row">${['en','ta'].map(l=>`<button class="btn ghost" data-introaudio="${l}">🔊 ${l==='en'?'English':'தமிழ்'}</button>`).join('')}</span></div><div class="howto"><ul>${D.howto.map(h=>`<li><span class="i">${h.i}</span><div>${both(h.en,h.ta)}</div></li>`).join('')}</ul></div>
       <div class="row" style="margin-top:14px"><button class="btn ghost" data-intro>${L('intro')}</button></div>`;
+  } else if (kind==='reflect'){
+    inner = reflectBox(view.week);
   } else if (kind==='journal'){
     const days = Object.keys(S.journal).sort().reverse();
+    const refl = Object.keys(S.reflect).map(Number).sort((a,b)=>b-a);
     inner = `<h3>📝 ${L('journal')}</h3><div class="muted" style="font-size:13px">🔒 ${L('journalHint')}</div>`
+      + (refl.length ? `<h4 style="color:var(--brand);margin:14px 0 0">🪷 ${L('reflections')}</h4>` + refl.map(n=>`<div class="entry"><div class="d">${W.week[S.lang==='ta'?1:0]} ${n} · ${esc(S.lang==='ta'?weekData(n).title.ta:weekData(n).title.en)}</div><p>${esc(S.reflect[n].text)}</p></div>`).join('')
+         + `<h4 style="color:var(--brand);margin:14px 0 0">${L('dailyNotes')}</h4>` : '')
       + (days.length ? days.map(d=>`<div class="entry"><div class="d">${new Date(d).toLocaleDateString(S.lang==='ta'?'ta-IN':'en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'})} · ${W.week[S.lang==='ta'?1:0]} ${S.journal[d].w}</div><p>${esc(S.journal[d].text)}</p></div>`).join('')
          : `<p class="muted">${L('noEntries')}</p>`);
   } else if (kind==='sleep'){
@@ -886,6 +929,11 @@ document.addEventListener('input', e => {
       : `<p class="muted">${L('noMatch')}</p>`;
   }
   if (e.target.id==='fsRange'){ S.fs=+e.target.value; save(); applyLook(); $('#fsVal').textContent=S.fs; return; }
+  if (e.target.id==='rtext'){
+    clearTimeout(jTimer); const v=e.target.value, n=+e.target.dataset.w;
+    jTimer=setTimeout(()=>{ if (v.trim()) S.reflect[n]={d:today(),text:v}; else delete S.reflect[n]; save(); }, 500);
+    return;
+  }
   if (e.target.id==='jtext'){
     clearTimeout(jTimer); const v=e.target.value;
     jTimer=setTimeout(()=>{ if (v.trim()) S.journal[today()]={w:view.week,text:v}; else delete S.journal[today()]; save(); }, 500);
