@@ -163,7 +163,8 @@ const S = Object.assign({
   start: new Date(Date.now() - new Date().getTimezoneOffset()*60000).toISOString().slice(0,10),
   log:{},     // { "1": ["2026-12-20", ...] }  days practiced per week
   journal:{}, // { "2026-12-20": { w:1, text:"..." } }
-  sleepMins:20
+  sleepMins:20,
+  remind:{on:false, am:'07:00', pm:'21:30'}   // daily reminder times
 }, JSON.parse(localStorage.getItem(KEY) || '{}'));
 S.journal = S.journal || {};
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
@@ -208,7 +209,18 @@ const W = {
   // backup
   backup:['Backup & restore','காப்பு & மீட்பு'], exportB:['Export backup','காப்பு எடு'], importB:['Restore from file','கோப்பிலிருந்து மீட்டெடு'],
   restoreQ:['Replace your progress and journal on this phone with the backup?','இந்த ஃபோனில் உள்ள முன்னேற்றம் மற்றும் நாட்குறிப்பை காப்புக் கோப்பால் மாற்றவா?'],
-  restored:['Restored','மீட்டெடுக்கப்பட்டது'], badFile:['Not a valid backup file','சரியான காப்புக் கோப்பு அல்ல']
+  restored:['Restored','மீட்டெடுக்கப்பட்டது'], badFile:['Not a valid backup file','சரியான காப்புக் கோப்பு அல்ல'],
+  // today, morning & night
+  today:['Today','இன்று'], gm:['Good morning','காலை வணக்கம்'], gn:['Good night','இனிய இரவு'],
+  lineToday:['Your line for today','இன்றைய உங்கள் வரி'], fullWeek:['Open full week','முழு வாரத்தைத் திற'],
+  nightMode:['Night mode','இரவு முறை'], morningMode:['Morning mode','காலை முறை'],
+  nightHint:['Read slowly, then let the voice carry you to sleep.','மெதுவாக வாசியுங்கள், பின் குரல் உங்களை உறக்கத்திற்கு அழைத்துச் செல்லட்டும்.'],
+  // reminder
+  remind:['Daily reminder','தினசரி நினைவூட்டல்'], morning:['Morning','காலை'], night2:['Night','இரவு'],
+  on:['On','ஆன்'], off:['Off','ஆஃப்'], addCal:['Add to my calendar','என் நாட்காட்டியில் சேர்'],
+  remHint:['The calendar alarm is the most reliable. App notifications work when your phone allows them.','நாட்காட்டி அலாரமே மிக நம்பகமானது. ஃபோன் அனுமதித்தால் ஆப் அறிவிப்புகளும் வரும்.'],
+  noNotif:['Notifications are blocked. Use the calendar alarm.','அறிவிப்புகள் தடுக்கப்பட்டுள்ளன. நாட்காட்டி அலாரத்தைப் பயன்படுத்துங்கள்.'],
+  remAm:['Your affirmation for today','இன்றைய உங்கள் உறுதிமொழி'], remPm:['Bedtime affirmation','தூங்கும் முன் உறுதிமொழி']
 };
 // label: shows English, Tamil, or both depending on chosen language
 const L = (k, sep=' · ') => {
@@ -314,13 +326,100 @@ function renderHome(){
           : `<h2>${L('soon')}</h2>`}
       <div class="progress" aria-label="Progress">${dots}</div>
       <div style="font-size:14px;opacity:.9">${days}/7 ${L('daysThisWeek')}${st?` &nbsp;·&nbsp; 🪷 ${st} ${L('streak')}`:''}</div>
-      ${w ? `<button class="btn" data-week="${cw}">${L('open')} →</button>` : ''}
+      <div class="row">${w ? `<button class="btn" data-go="today">☀ ${L('today')}</button><button class="btn" data-week="${cw}">${L('open')} →</button>` : ''}</div>
     </div>
     <input id="q" class="search" type="search" placeholder="🔍 ${esc(W.search[S.lang==='ta'?1:0])}" autocomplete="off">
     <div id="results"></div>
     <h3 style="color:var(--brand)">${L('allWeeks')}</h3>
     <div class="grid">${tiles}</div>
   </div>`;
+}
+
+// ---------- today: morning or night mode ----------
+let mode = null;                                      // 'am' | 'pm'; null = by the clock
+const autoMode = () => { const h = new Date().getHours(); return h>=4 && h<16 ? 'am' : 'pm'; };
+function lineOfDay(w){ const d = Math.max(0, Math.round((new Date(today()) - new Date(S.start)) / 86400000)); return d % w.lines.length; }
+function renderToday(){
+  const cw = currentWeek(), w = weekData(cw), m = mode || autoMode();
+  const li = lineOfDay(w), done = (S.log[cw]||[]).includes(today());
+  view = { week:cw, tab: m==='am' ? 'focus' : 'read', line:li, step:0 };
+  const langs = S.lang==='both' ? ['en','ta'] : [S.lang];
+  const speakBtns = langs.map(l=>`<button class="btn ghost" data-speak="${l}">🔊 ${l==='en'?'English':'தமிழ்'}</button>`).join('');
+  const st = streak();
+  let body;
+  if (m==='am'){
+    const l = w.lines[li];
+    body = `<div class="card focus">
+        <div class="counter">🌅 ${L('lineToday')}</div>
+        ${both(l.en,l.ta)}
+      </div>
+      <div class="card row" style="justify-content:center">${speakBtns}</div>`;
+  } else {
+    body = `<div class="card aff">${linesHTML(w)}</div>
+      <p class="muted" style="text-align:center">${L('nightHint')}</p>
+      <div class="card row" style="justify-content:center">${langs.map(l=>`<button class="btn" data-sleepgo="${l}">🌙 ${l==='en'?'English':'தமிழ்'} · ${S.sleepMins} ${W.minutes[l==='ta'?1:0]}</button>`).join('')}${speakBtns}</div>`;
+  }
+  app.innerHTML = header(L('appTitle')) + `
+  <div class="wrap">
+    <div class="hero">
+      <div class="wk">${m==='am'?'🌅 '+L('gm'):'🌙 '+L('gn')} — ${W.week[0]} ${cw} ${W.of[0]}</div>
+      <h2 class="en">${w.title.en}</h2><div class="ta">${w.title.ta}</div>
+      <div style="font-size:14px;opacity:.9;margin-top:6px">${(S.log[cw]||[]).length}/7 ${L('daysThisWeek')}${st?` &nbsp;·&nbsp; 🪷 ${st} ${L('streak')}`:''}</div>
+    </div>
+    ${body}
+    <div class="card row" style="justify-content:center">
+      <button class="btn ${done?'ghost':''}" data-done>${done?L('doneAlready'):L('doneToday')}</button>
+    </div>
+    <div class="row" style="justify-content:center">
+      <button class="btn ghost" data-week="${cw}">${L('fullWeek')} →</button>
+      <button class="btn ghost" data-go="home">${L('allWeeks')}</button>
+      <button class="btn ghost" data-mode="${m==='am'?'pm':'am'}">${m==='am'?'🌙 '+L('nightMode'):'🌅 '+L('morningMode')}</button>
+    </div>
+  </div>`;
+}
+
+// ---------- daily reminder ----------
+// 1) Calendar alarm (.ics, repeats daily): works on every phone.
+// 2) Notifications: shown by the service worker (periodic sync where supported) or by this page while open.
+const CFG = '__remind.json';
+async function syncReminder(){
+  try{
+    const c = await caches.open('affirm-cfg');
+    const old = await c.match(CFG).then(r=>r&&r.json()).catch(()=>null);
+    await c.put(CFG, new Response(JSON.stringify({ ...S.remind, shown:(old&&old.shown)||{}, am_t:W.remAm.join(' · '), pm_t:W.remPm.join(' · ') }), {headers:{'Content-Type':'application/json'}}));
+    const reg = await navigator.serviceWorker?.ready;
+    if (reg && 'periodicSync' in reg){
+      if (S.remind.on) await reg.periodicSync.register('affirm-remind', {minInterval: 60*60*1000}).catch(()=>{});
+      else await reg.periodicSync.unregister('affirm-remind').catch(()=>{});
+    }
+  }catch(_){}
+  scheduleLocal();
+}
+let remTimer;
+function scheduleLocal(){                              // while the app is open, ring on time
+  clearTimeout(remTimer); if (!S.remind.on) return;
+  const now = new Date(), next = ['am','pm'].map(k => { const [h,m]=S.remind[k].split(':').map(Number); const t=new Date(now); t.setHours(h,m,0,0); if (t<=now) t.setDate(t.getDate()+1); return {k,t}; }).sort((a,b)=>a.t-b.t)[0];
+  remTimer = setTimeout(async () => {
+    try{ if (Notification.permission==='granted'){ const reg = await navigator.serviceWorker.ready;
+      reg.showNotification('🪷 '+W[next.k==='am'?'remAm':'remPm'].join(' · '), {body: weekData(currentWeek()).title.en+' · '+weekData(currentWeek()).title.ta, icon:'icons/icon.svg', tag:'affirm-'+next.k, data:{go:next.k}}); } }catch(_){}
+    scheduleLocal();
+  }, Math.min(next.t - now, 2**31-1));
+}
+async function setReminder(on){
+  S.remind.on = on; save();
+  if (on && 'Notification' in window && Notification.permission==='default') await Notification.requestPermission();
+  if (on && (!('Notification' in window) || Notification.permission==='denied')) toast(L('noNotif'));
+  syncReminder(); refreshSheet();
+}
+function downloadICS(){
+  const url = location.href.split(/[?#]/)[0].replace(/index\.html$/,'');
+  const d = today().replace(/-/g,''), stamp = new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+  const ev = (k, title) => { const t = S.remind[k].replace(':','')+'00';
+    return ['BEGIN:VEVENT',`UID:affirm52-${k}@affirmations`,`DTSTAMP:${stamp}`,`DTSTART:${d}T${t}`,'DURATION:PT10M','RRULE:FREQ=DAILY',
+      `SUMMARY:🪷 ${title}`,`DESCRIPTION:${url}?go=${k}`,`URL:${url}?go=${k}`,
+      'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${title}`,'TRIGGER:PT0M','END:VALARM','END:VEVENT'].join('\r\n'); };
+  const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Affirmations52//EN', ev('am', W.remAm.join(' · ')), ev('pm', W.remPm.join(' · ')), 'END:VCALENDAR'].join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics],{type:'text/calendar'})); a.download = 'affirmation-reminders.ics'; a.click();
 }
 
 // ---------- week ----------
@@ -576,6 +675,9 @@ function openSheet(kind){
       <div class="item"><span>${L('theme')}</span><span class="pill">${['light','sepia','dark','night'].map(t=>`<button data-th="${t}" class="${S.theme===t?'on':''}">${W[t][S.lang==='ta'?1:0]}</button>`).join('')}</span></div>
       <div class="item"><span>${L('textSize')} (${S.fs})</span><span class="pill"><button data-fs="-2">A−</button><button data-fs="2">A+</button></span></div>
       <div class="item"><span>${L('startDate')}</span><input type="date" id="setStart" value="${S.start}"></div>
+      <div class="item" style="flex-wrap:wrap"><span>🔔 ${L('remind')}</span><span class="pill"><button data-rem="1" class="${S.remind.on?'on':''}">${W.on[S.lang==='ta'?1:0]}</button><button data-rem="0" class="${S.remind.on?'':'on'}">${W.off[S.lang==='ta'?1:0]}</button></span></div>
+      <div class="item" style="flex-wrap:wrap"><span>🌅 ${L('morning')} <input type="time" id="remAm" value="${S.remind.am}"></span><span>🌙 ${L('night2')} <input type="time" id="remPm" value="${S.remind.pm}"></span></div>
+      <div class="item" style="flex-wrap:wrap"><button class="btn ghost" data-ics>📅 ${L('addCal')}</button><span class="muted" style="font-size:13px">${L('remHint')}</span></div>
       <div class="item" style="flex-wrap:wrap"><span>💾 ${L('backup')}</span><span class="row"><button class="btn ghost" data-export>${L('exportB')}</button><label class="btn ghost">${L('importB')}<input type="file" id="importFile" accept=".json,application/json" hidden></label></span></div>`;
   }
   el.innerHTML = `<div class="panel">${inner}<div style="margin-top:16px"><button class="btn" data-close>${L('close')}</button></div></div>`;
@@ -584,11 +686,13 @@ function openSheet(kind){
 }
 
 // ---------- routing ----------
-let route = 'home';
+const params = new URLSearchParams(location.search);
+if (params.get('go')==='am' || params.get('go')==='pm') mode = params.get('go');
+let route = 'today';
 function render(){
   applyLook();
   if (!S.onboarded){ renderOnboarding(); return; }
-  route==='home' ? renderHome() : renderWeek();
+  route==='home' ? renderHome() : route==='today' ? renderToday() : renderWeek();
 }
 
 // ---------- one click handler for everything ----------
@@ -603,13 +707,17 @@ document.addEventListener('click', e => {
   if (d.th){ S.theme=d.th; save(); refreshSheet(); return render(); }
   if (d.fs){ S.fs=Math.min(34,Math.max(14,S.fs+ +d.fs)); save(); refreshSheet(); return render(); }
   if (d.go==='home'){ stopSpeech(); route='home'; return render(); }
-  if (d.week){ view={week:+d.week,tab:'poster',line:0,step:0}; route='week'; scrollTo(0,0); return render(); }
+  if (d.go==='today'){ stopSpeech(); mode=null; route='today'; scrollTo(0,0); return render(); }
+  if (d.mode){ stopSpeech(); mode=d.mode; return render(); }
+  if (d.rem) return setReminder(d.rem==='1');
+  if ('ics' in d) return downloadICS();
+  if (d.week){ stopSpeech(); view={week:+d.week,tab:'poster',line:0,step:0}; route='week'; scrollTo(0,0); return render(); }
   if (d.tab){ stopSpeech(); view.tab=d.tab; return render(); }
   if (d.line){ stopSpeech(); const n=weekData(view.week).lines.length; view.line = (+d.line>0 && view.line===n-1) ? 0 : view.line + +d.line; return render(); }
   if (d.step){ view.step = d.step==='reset' ? 0 : view.step + +d.step; if (view.step>=D.steps.length) markDone(); return render(); }
   if ('speak' in d) return speak(d.speak, b);
   if (d.mins){ S.sleepMins=+d.mins; save(); b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); return; }
-  if (d.sleepgo){ b.closest('.sheet').remove(); return startSleep(d.sleepgo, S.sleepMins); }
+  if (d.sleepgo){ b.closest('.sheet')?.remove(); return startSleep(d.sleepgo, S.sleepMins); }
   if ('sleepstop' in d) return stopSleep();
   if ('wall' in d) return saveWallpaper();
   if ('export' in d) return exportBackup();
@@ -622,6 +730,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => {
   if (e.target.id==='importFile' && e.target.files[0]) return importBackup(e.target.files[0]);
+  if ((e.target.id==='remAm' || e.target.id==='remPm') && e.target.value){ S.remind[e.target.id==='remAm'?'am':'pm']=e.target.value; save(); syncReminder(); toast(L('saved')); return; }
   if (e.target.id==='setStart' && e.target.value){ S.start=e.target.value; save(); render(); toast(L('saved')); }
 });
 let jTimer;
@@ -663,6 +772,7 @@ async function sharePoster(){
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 if ('speechSynthesis' in window) speechSynthesis.getVoices();
 render();
+if (S.remind.on) syncReminder();
 })();
 </script>
 </body>
