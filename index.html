@@ -8,8 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Serif:wght@400;700&display=swap" rel="stylesheet">
+<link href="fonts/fonts.css" rel="stylesheet">
 <style>
 :root{
   --bg:#fbf6ef; --card:#ffffff; --ink:#2a1f3d; --muted:#6b5f80;
@@ -176,7 +175,8 @@ const S = Object.assign({
   journal:{}, // { "2026-12-20": { w:1, text:"..." } }
   sleepMins:20,
   remind:{on:false, am:'07:00', pm:'21:30'},  // daily reminder times
-  fav:[]                                       // favourite lines: "week-lineIndex"
+  fav:[],                                      // favourite lines: "week-lineIndex"
+  lastBackup:null, backupNag:null              // dates: last export, last reminder shown
 }, JSON.parse(localStorage.getItem(KEY) || '{}'));
 S.journal = S.journal || {}; S.fav = S.fav || [];
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
@@ -235,6 +235,8 @@ const W = {
   contrast:['High contrast','உயர் மாறுபாடு'],
   fav:['My affirmations','என் உறுதிமொழிகள்'], noFav:['Tap ☆ next to any line to keep it here.','எந்த வரிக்கும் அருகில் உள்ள ☆ ஐத் தொட்டு இங்கே சேமியுங்கள்.'],
   playAll:['Play all','அனைத்தையும் ஒலி'], favAdded:['Added to My affirmations','என் உறுதிமொழிகளில் சேர்க்கப்பட்டது'],
+  backupDue:['Keep your journal safe: save a backup to your phone.','உங்கள் நாட்குறிப்பைப் பாதுகாக்க: ஃபோனில் ஒரு காப்பைச் சேமியுங்கள்.'],
+  later:['Later','பிறகு'], lastB:['Last backup','கடைசி காப்பு'], never:['never','இல்லை'],
   install:['Install app','ஆப்பை நிறுவு'], iosInstall:['Tap Share, then “Add to Home Screen”','பகிர் → “Add to Home Screen” என்பதைத் தொடுங்கள்'],
   notes:['Meaning','விளக்கம்'],
   srcBook:['A summary in our own words of this week’s commentary in Joseph Murphy’s book.','ஜோசப் மர்ஃபியின் நூலில் இந்த வாரத்திற்கான விளக்கத்தின், எங்கள் சொந்த வார்த்தைகளிலான சுருக்கம்.'],
@@ -349,6 +351,9 @@ function renderHome(){
       <div style="font-size:14px;opacity:.9">${days}/7 ${L('daysThisWeek')}${st?` &nbsp;·&nbsp; 🪷 ${st} ${L('streak')}`:''}</div>
       <div class="row">${w ? `<button class="btn" data-go="today">☀ ${L('today')}</button><button class="btn" data-week="${cw}">${L('open')} →</button>` : ''}</div>
     </div>
+    ${backupDue() ? `<div class="card row" style="justify-content:space-between;border-color:var(--gold)">
+      <span>💾 ${L('backupDue')}</span>
+      <span class="row"><button class="btn" data-export>${L('exportB')}</button><button class="btn ghost" data-later>${L('later')}</button></span></div>` : ''}
     <div class="row" style="margin-bottom:14px">
       <button class="btn ghost" data-go="fav">⭐ ${L('fav')} (${S.fav.length})</button>
       ${installable() ? `<button class="btn ghost" data-install>📲 ${L('install')}</button>` : ''}
@@ -758,7 +763,14 @@ function showBloom(){
 }
 
 // ---------- backup & restore ----------
+// remind once a month, only when there is something worth saving
+function backupDue(){
+  const has = Object.keys(S.journal).length || Object.keys(S.log).length || S.fav.length;
+  const days = d => d ? (new Date(today()) - new Date(d)) / 86400000 : Infinity;
+  return has && days(S.lastBackup) >= 30 && days(S.backupNag) >= 7 && days(S.start) >= 14;
+}
 function exportBackup(){
+  S.lastBackup = today(); save(); if (route==='home') render();
   const data = JSON.stringify({app:'affirm52', v:1, saved:new Date().toISOString(), data:S}, null, 2);
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));
   a.download=`affirmations-backup-${today()}.json`; a.click();
@@ -803,7 +815,7 @@ function openSheet(kind){
       <div class="item" style="flex-wrap:wrap"><span>🔔 ${L('remind')}</span><span class="pill"><button data-rem="1" class="${S.remind.on?'on':''}">${W.on[S.lang==='ta'?1:0]}</button><button data-rem="0" class="${S.remind.on?'':'on'}">${W.off[S.lang==='ta'?1:0]}</button></span></div>
       <div class="item" style="flex-wrap:wrap"><span>🌅 ${L('morning')} <input type="time" id="remAm" value="${S.remind.am}"></span><span>🌙 ${L('night2')} <input type="time" id="remPm" value="${S.remind.pm}"></span></div>
       <div class="item" style="flex-wrap:wrap"><button class="btn ghost" data-ics>📅 ${L('addCal')}</button><span class="muted" style="font-size:13px">${L('remHint')}</span></div>
-      <div class="item" style="flex-wrap:wrap"><span>💾 ${L('backup')}</span><span class="row"><button class="btn ghost" data-export>${L('exportB')}</button><label class="btn ghost">${L('importB')}<input type="file" id="importFile" accept=".json,application/json" hidden></label></span></div>`;
+      <div class="item" style="flex-wrap:wrap"><span>💾 ${L('backup')}<br><small class="muted">${L('lastB')}: ${S.lastBackup || W.never[S.lang==='ta'?1:0]}</small></span><span class="row"><button class="btn ghost" data-export>${L('exportB')}</button><label class="btn ghost">${L('importB')}<input type="file" id="importFile" accept=".json,application/json" hidden></label></span></div>`;
   }
   el.innerHTML = `<div class="panel">${inner}<div style="margin-top:16px"><button class="btn" data-close>${L('close')}</button></div></div>`;
   el.addEventListener('click', e => { if (e.target===el) el.remove(); });
@@ -851,6 +863,7 @@ document.addEventListener('click', e => {
   if ('sleepstop' in d) return stopSleep();
   if ('wall' in d) return saveWallpaper();
   if ('export' in d) return exportBackup();
+  if ('later' in d){ S.backupNag = today(); save(); return render(); }
   if ('done' in d){ markDone(); return render(); }
   if ('zoom' in d) return openZoom(b.src);
   if ('share' in d) return sharePoster();
@@ -905,6 +918,8 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 if ('speechSynthesis' in window) speechSynthesis.getVoices();
 render();
 if (S.remind.on) syncReminder();
+// ask the browser not to clear saved progress and journal when space runs low
+if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(()=>{});
 })();
 </script>
 </body>
